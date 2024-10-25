@@ -255,10 +255,14 @@ class _HomeState extends State<Home> {
                       },
                     );
                   }
+                  if (_initialLoading) {
+                    return const SizedBox(); // Evita mostrar cualquier cosa durante la carga inicial.
+                  }
+
                   if (index == stories.length + 1) {
-                    // Mostrar un indicador de carga al final de la lista si está cargando más historias
+                    // Mostrar un indicador de carga al final de la lista si está cargando más historias y no es la carga inicial
                     return SizedBox(
-                      width: 60.0, // Tamaño para el indicador de carga en horizontal
+                      width: 60.0,
                       child: Center(
                         child: CustomLoadingIndicator(color: AppColors.primaryBlue),
                       ),
@@ -269,6 +273,16 @@ class _HomeState extends State<Home> {
                   return StoryList(
                     profilePhotoUser: story.user.profilePhotoUrl, 
                     username: story.user.username,
+                    isGradientBorder: story.allRead,
+                    onStoryTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        'index-stories',
+                        arguments: {
+                          'page': index,
+                        },
+                      );
+                    },
                   );
                 },
               ),
