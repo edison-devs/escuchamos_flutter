@@ -1,11 +1,11 @@
 //Flutter native support
 import 'package:flutter/material.dart';
 import 'dart:io';
-import 'package:escuchamos_flutter/Api/Service/NotificationService.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
-
+import 'package:escuchamos_flutter/Api/Model/NotificationModels.dart';
+import 'package:escuchamos_flutter/Api/Service/NotificationService.dart';
 
 class IsSeenCommand {
   final IsSeenService _isSeenService;
@@ -28,6 +28,31 @@ class IsSeenCommand {
         return ValidationResponse.fromServiceResponse(response);
       }
     } on SocketException {
+      return ApiError();
+    } on FlutterError catch (flutterError) {
+      throw Exception(
+          'Error en la aplicación Flutter: ${flutterError.message}');
+    }
+  }
+}
+
+
+class NotificationCommandIndex {
+  final NotificationIndex _notificationData;
+  final Map<String, String?>? filters;
+
+  NotificationCommandIndex(this._notificationData, [this.filters]);
+
+  Future<dynamic> execute() async {
+    try {
+      var response = await _notificationData.fetchData(filters ?? {});
+
+      if (response.statusCode == 200) {
+        return NotificationsModel.fromJson(response.body);
+      } else {
+        return InternalServerError.fromServiceResponse(response);
+      }
+    } on SocketException catch (e) {
       return ApiError();
     } on FlutterError catch (flutterError) {
       throw Exception(

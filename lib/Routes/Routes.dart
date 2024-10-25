@@ -205,6 +205,6 @@ class AppRoutes {
     },
 
     //pantalla de comentarios
-    'notifications': (context) => Notifications(),
+    'notifications': (context) => IndexNotifications(),
   };
 }

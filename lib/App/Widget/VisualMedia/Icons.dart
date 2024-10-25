@@ -73,6 +73,7 @@ class MaterialIcons {
   static const IconData play = Icons.play_arrow;
   static const IconData pause = Icons.pause;
   static const IconData group = Icons.group;
+  static const IconData admin = Icons.admin_panel_settings;
 
 
   static const IconData more = Icons.more_horiz;

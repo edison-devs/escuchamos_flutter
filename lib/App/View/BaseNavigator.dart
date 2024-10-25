@@ -144,7 +144,7 @@ class _BaseNavigatorState extends State<BaseNavigator> {
     Home(), 
     SearchView(), 
     NewPost(),
-    Notifications(),
+    IndexNotifications(),
     IndexEscuChamos(),
   ];
 
@@ -195,7 +195,7 @@ class _BaseNavigatorState extends State<BaseNavigator> {
         // Si no hay un último tiempo de presión, o ha pasado más de 1 segundo
         setState(() {
           _currentIndex = index;
-          _isAppBarVisible = index != 2; // Cambia la visibilidad del AppBar
+          _isAppBarVisible = index != 2 && index != 3; // Cambia la visibilidad del AppBar
         });
       } else {
         // Si ha presionado el botón de "Home" dos veces en menos de 1 segundo
@@ -205,7 +205,7 @@ class _BaseNavigatorState extends State<BaseNavigator> {
     } else {
       setState(() {
         _currentIndex = index;
-        _isAppBarVisible = index != 2; // Cambia la visibilidad del AppBar
+        _isAppBarVisible = index != 2 && index != 3; // Cambia la visibilidad del AppBar
       });
       _lastPressTime = null; // Reinicia el contador si se presiona otro botón
     }

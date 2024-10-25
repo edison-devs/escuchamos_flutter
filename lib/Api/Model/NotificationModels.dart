@@ -1,23 +1,23 @@
 import 'dart:convert';
 
-NorificationsModel norificationsModelFromJson(String str) => NorificationsModel.fromJson(json.decode(str));
+NotificationsModel norificationsModelFromJson(String str) => NotificationsModel.fromJson(json.decode(str));
 
-String norificationsModelToJson(NorificationsModel data) => json.encode(data.toJson());
+String norificationsModelToJson(NotificationsModel data) => json.encode(data.toJson());
 
-class NorificationsModel {
+class NotificationsModel {
     int count;
     dynamic next;
     dynamic previous;
     Results results;
 
-    NorificationsModel({
+    NotificationsModel({
         required this.count,
         required this.next,
         required this.previous,
         required this.results,
     });
 
-    factory NorificationsModel.fromJson(Map<String, dynamic> json) => NorificationsModel(
+    factory NotificationsModel.fromJson(Map<String, dynamic> json) => NotificationsModel(
         count: json["count"],
         next: json["next"],
         previous: json["previous"],
@@ -103,8 +103,8 @@ class DatumAttributes {
         contentType: json["content_type"],
         modelName: json["model_name"],
         objectId: json["object_id"],
-        userId: json["user_id"],
-        receiverUserId: json["receiver_user_id"],
+        userId: json["user_id"] as int?,
+        receiverUserId: json["receiver_user_id"] as int?,
         message: json["message"],
         type: json["type"],
         isRead: json["is_read"],
@@ -129,11 +129,11 @@ class DatumAttributes {
 }
 
 class DatumRelationships {
-    User user;
-    User receiverUser;
-    Comment comment;
-    Reaction reaction;
-    Comment share;
+    User? user;
+    User? receiverUser;
+    Comment? comment;
+    Reaction? reaction;
+    Comment? share;
 
     DatumRelationships({
         required this.user,
@@ -144,19 +144,20 @@ class DatumRelationships {
     });
 
     factory DatumRelationships.fromJson(Map<String, dynamic> json) => DatumRelationships(
-        user: User.fromJson(json["user"]),
-        receiverUser: User.fromJson(json["receiver_user"]),
-        comment: Comment.fromJson(json["comment"]),
-        reaction: Reaction.fromJson(json["reaction"]),
-        share: Comment.fromJson(json["share"]),
+        user: json["user"] == null ? null : User.fromJson(json["user"]),
+        receiverUser: json["receiver_user"] == null ? null : User.fromJson(json["receiver_user"]),
+        comment: json["comment"] == null ? null : Comment.fromJson(json["comment"]),
+        reaction: json["reaction"] == null ? null : Reaction.fromJson(json["reaction"]),
+        share: json["share"] == null ? null : Comment.fromJson(json["share"]),
+
     );
 
     Map<String, dynamic> toJson() => {
-        "user": user.toJson(),
-        "receiver_user": receiverUser.toJson(),
-        "comment": comment.toJson(),
-        "reaction": reaction.toJson(),
-        "share": share.toJson(),
+        "user": user?.toJson(),
+        "receiver_user": receiverUser?.toJson(),
+        "comment": comment?.toJson(),
+        "reaction": reaction?.toJson(),
+        "share": share?.toJson(),
     };
 }
 
