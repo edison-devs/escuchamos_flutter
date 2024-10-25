@@ -31,6 +31,7 @@ class _IndexStoryState extends State<IndexStory> {
   int _currentStoryIndex = 0;
   Timer? _timer; // Para el temporizador
   List<double> _progressList = [];
+  bool _isPaused = false; // Estado de pausa del temporizador
 
   final filters = {
     'pag': '1',
@@ -70,7 +71,24 @@ class _IndexStoryState extends State<IndexStory> {
           stories = response.results.data; // Cargar las historias
           _hasMorePages = response.next != null && response.next!.isNotEmpty;
           _hasMorePagesPrevious = response.previous != null && response.previous!.isNotEmpty;
+          _currentStoryIndex = 0;
+          // Establecer _stories aquí antes de inicializar _progressList
+          _stories = stories.expand((story) => story.stories).toList(); // Asegúrate de obtener la lista de historias correctamente
+          _progressList = List<double>.filled(_stories.length, 0.0); 
+
+          // Marcar las historias ya vistas en el progreso
+          for (int i = 0; i < _stories.length; i++) {
+            if (_stories[i].isRead) {
+              _progressList[i] = 1.0; // Marca como llena si ya fue vista
+            } else {
+              _progressList[i] = 0.0; // Asegúrate de que el progreso de las historias no vistas empiece en 0.0
+              // Aquí encontramos la primera historia no vista
+              _currentStoryIndex = i; // Establece el índice en la primera historia no vista
+              break; // Salimos del bucle una vez encontrado
+            }
+          }
         });
+        _startTimer(); 
       } else {
         showDialog(
           context: context,
@@ -104,9 +122,12 @@ class _IndexStoryState extends State<IndexStory> {
       setState(() {
         page++;
         fetchStories().then((_) {
+          // Reinicia el índice y la lista de progreso aquí
           _currentStoryIndex = 0; // Reinicia el índice al cambiar de página
         });
       });
+    } else {
+      Navigator.of(context).pop();
     }
   }
 
@@ -115,60 +136,63 @@ class _IndexStoryState extends State<IndexStory> {
       setState(() {
         page--;
         fetchStories().then((_) {
+          // Reinicia el índice y la lista de progreso aquí
           _currentStoryIndex = 0; // Reinicia el índice al cambiar de página
         });
       });
     }
   }
 
-  // void _resetTimer() {
-  //   _startTimer(); // Reiniciar el temporizador
-  // }
+  void _resetTimer() {
+    _startTimer(); // Reiniciar el temporizador
+  }
 
-//   void _startTimer() {
-//     _timer?.cancel(); // Cancelar el temporizador anterior
-//     _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la historia actual
-//  // Llamar a la función para enviar la visualización de la historia
+  void _startTimer() {
+    _timer?.cancel(); // Cancelar el temporizador anterior
+    _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la historia actual
+ // Llamar a la función para enviar la visualización de la historia
 
-//     _timer = Timer.periodic(Duration(milliseconds: 50), (timer) {
-//         if (_progressList[_currentStoryIndex] < 1.0) {
-//           setState(() {
-//             _progressList[_currentStoryIndex] += 0.01; // Incrementar el progreso
-//           });
-//         } else {
-//           if (_currentStoryIndex < _stories.length - 1) {
-//             setState(() {
-//               _currentStoryIndex++; // Avanzar a la siguiente historia
-//               _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la nueva historia
-//             });
-//             // Actualizar el ID de la historia actual
-//           } else {
-//             _timer?.cancel(); // Cancelar el temporizador
-//             Navigator.of(context).pop(); // Cerrar la vista cuando se terminen las historias
-//           }
-//         }
-//     });
-//   }
+    _timer = Timer.periodic(Duration(milliseconds: 50), (timer) {
+      if (!_isPaused) { //
+        if (_progressList[_currentStoryIndex] < 1.0) {
+          setState(() {
+            _progressList[_currentStoryIndex] += 0.01; // Incrementar el progreso
+          });
+        } else {
+          if (_currentStoryIndex < _stories.length - 1) {
+            setState(() {
+              _currentStoryIndex++; // Avanzar a la siguiente historia
+              _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la nueva historia
+            });
+            // Actualizar el ID de la historia actual
+          } else {
+            _timer?.cancel(); // Cancelar el temporizador
+            _goToNextPage();
+          }
+        }
+      }
+    });
+  }
 
   void _nextStory() {
     if (_currentStoryIndex < _stories.length - 1) {
       setState(() {
+        _progressList[_currentStoryIndex] = 1.0; // Marca la historia anterior como llena
         _currentStoryIndex++;
-        // Verificar si está en la última historia para ocultar el botón de adelantar
+        _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la siguiente
       });
     } else if (_hasMorePages) {
       // Si no hay más historias pero hay más páginas, carga más historias
       _goToNextPage();
-    } else {
-      Navigator.of(context).pop(); // Cierra la vista si no hay más historias o páginas
     }
   }
 
   void _previousStory() {
     if (_currentStoryIndex > 0) {
       setState(() {
+         _progressList[_currentStoryIndex] = 1.0; // Marca la historia actual como llena
         _currentStoryIndex--;
-        // Verificar si está en la primera historia para ocultar el botón de retroceder
+        _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la historia anterior
       });
     } else if (_hasMorePagesPrevious && page > 1) {
       // Si hay más historias anteriores, carga más historias de la página anterior
@@ -245,13 +269,30 @@ class _IndexStoryState extends State<IndexStory> {
   Widget _buildStoryPage(List<Story> _stories, User? _user) {
     return Stack(
       children: [
-        // Contenido de la historia actual
-        Center(
-          child: FullScreenStory(
-            imageUrl: _stories[_currentStoryIndex].relationships.file.first.attributes.url, // Asume que hay una imagen
-            username: _user?.username ?? '...', // Valor por defecto
-            timestamp: _formatTimestamp(_stories[_currentStoryIndex].attributes.createdAt), // Proporciona un valor adecuado o por defecto
-            profileAvatarUrl: _user?.profilePhotoUrl, // Valor por defecto
+        GestureDetector(
+          onVerticalDragUpdate: (details) {
+            if (details.delta.dy > 0) { // Detecta movimiento hacia abajo
+              Navigator.of(context).pop(); // Cierra la vista
+            }
+          },
+          onLongPressStart: (details) {
+            setState(() {
+              _isPaused = true; // Pausar el temporizador
+            });
+          },
+          onLongPressEnd: (details) {
+            setState(() {
+              _isPaused = false; // Reanudar el temporizador
+            });
+          },
+          // Contenido de la historia actual
+          child: Center(
+            child: FullScreenStory(
+              imageUrl: _stories[_currentStoryIndex].relationships.file.first.attributes.url, // Asume que hay una imagen
+              username: _user?.username ?? '...', // Valor por defecto
+              timestamp: _formatTimestamp(_stories[_currentStoryIndex].attributes.createdAt), // Proporciona un valor adecuado o por defecto
+              profileAvatarUrl: _user?.profilePhotoUrl, // Valor por defecto
+            ),
           ),
         ),
         Positioned(
@@ -268,7 +309,7 @@ class _IndexStoryState extends State<IndexStory> {
                       width: (MediaQuery.of(context).size.width / _stories.length) - 16, // Ancho proporcional menos espacio
                       height: 2, // Altura de la barra (más pequeña)
                       child: LinearProgressIndicator(
-                        value: 1, // Valor del progreso específico de cada historia
+                        value: _progressList[i], // Valor del progreso específico de cada historia
                         backgroundColor: Colors.grey.withOpacity(0.5),
                         valueColor: const AlwaysStoppedAnimation<Color>(AppColors.greyLigth), // Color de la barra
                       ),
@@ -294,7 +335,7 @@ class _IndexStoryState extends State<IndexStory> {
       ),
       child: IconButton(
         icon: Icon(icon, color: AppColors.whiteapp), // Color del ícono
-        onPressed: onPressed,
+        onPressed: _isLoading ? null : onPressed,
         padding: EdgeInsets.zero, // Eliminar padding adicional
       ),
     );

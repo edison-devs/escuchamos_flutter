@@ -139,8 +139,10 @@ class _ShowStoryState extends State<ShowStory> {
     // Actualizar el ID de la historia actual
     currentStoryId.value = _stories[_currentStoryIndex].id;
 
-    // **Llamada a la función para registrar la visualización de la historia**
-    _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+     // Solo llamar a _postStoryView si la historia no ha sido leída
+    if (!_stories[_currentStoryIndex].isRead) {
+      _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+    }
 
     _timer = Timer.periodic(Duration(milliseconds: 50), (timer) {
       if (!_isPaused) { // Solo actualizar si no está pausado
@@ -157,8 +159,9 @@ class _ShowStoryState extends State<ShowStory> {
             // Actualizar el ID de la historia actual
             currentStoryId.value = _stories[_currentStoryIndex].id;
 
-            // **Registrar visualización de la nueva historia**
-            _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+            if (!_stories[_currentStoryIndex].isRead) {
+              _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+            }
           } else {
             _timer?.cancel(); // Cancelar el temporizador
             Navigator.of(context).pop(); // Cerrar la vista cuando se terminen las historias
@@ -179,9 +182,10 @@ class _ShowStoryState extends State<ShowStory> {
       // Actualizar el ID de la historia actual
       currentStoryId.value = _stories[_currentStoryIndex].id;
 
-      // **Registrar visualización de la nueva historia**
-      _postStoryView(); // Llamar a la función para enviar la visualización de la historia
-
+      // Solo registrar visualización de la nueva historia si no ha sido leída
+      if (!_stories[_currentStoryIndex].isRead) {
+        _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+      }
       _resetTimer(); // Reiniciar el temporizador al navegar a la siguiente historia
     } else {
       Navigator.of(context).pop(); // Cerrar la vista si no hay más historias
@@ -199,8 +203,10 @@ class _ShowStoryState extends State<ShowStory> {
       // Actualizar el ID de la historia actual
       currentStoryId.value = _stories[_currentStoryIndex].id;
 
-      // **Registrar visualización de la nueva historia**
-      _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+      // Solo registrar visualización de la nueva historia si no ha sido leída
+      if (!_stories[_currentStoryIndex].isRead) {
+        _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+      }
 
       _resetTimer(); // Reiniciar el temporizador al navegar a la historia anterior
     }
