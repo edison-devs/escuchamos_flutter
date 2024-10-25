@@ -5,6 +5,7 @@ import 'package:escuchamos_flutter/App/View/Post/NewPost.dart';
 import 'package:escuchamos_flutter/App/View/Post/NewRepost.dart';
 import 'package:escuchamos_flutter/App/View/Post/Show.dart';
 import 'package:escuchamos_flutter/App/View/Admin/Report/NavigatorReport.dart';
+import 'package:escuchamos_flutter/App/View/Story/Index.dart';
 import 'package:escuchamos_flutter/App/View/Story/NewStory.dart';
 import 'package:escuchamos_flutter/App/View/Story/Show.dart';
 import 'package:escuchamos_flutter/NoConnectionScreen.dart';
@@ -178,6 +179,12 @@ class AppRoutes {
       final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       final userId = args['userId'] as int;
       return ShowStory(userId: userId);
+    },
+
+    'index-stories': (context) {
+      final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+      final page = args['page'] as int;
+      return IndexStory(page: page);
     },
 
     //admin
