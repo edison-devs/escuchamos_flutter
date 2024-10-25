@@ -4,6 +4,7 @@ import 'package:escuchamos_flutter/Api/Model/StoryModels.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Story/FullScreemStory.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -25,6 +26,9 @@ class _IndexStoryState extends State<IndexStory> {
   bool _hasMorePagesPrevious = false;
   bool _initialLoading = true;
   int page = 1;
+  List<Story> _stories = [];
+  User? _user;
+  int _currentStoryIndex = 0;
 
   final filters = {
     'pag': '1',
@@ -109,61 +113,134 @@ class _IndexStoryState extends State<IndexStory> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: GestureDetector(
-        onVerticalDragUpdate: (details) {
-          if (details.delta.dy > 0) {
-            Navigator.of(context).pop();
-          }
-        },
-        child: _initialLoading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue)) // Mostrar un indicador de carga si se están cargando las historias
-            : Stack(
-                children: [
-                  // Contenido del PageView en el fondo
-                  PageView.builder(
-                    itemCount: stories.length,
-                    itemBuilder: (context, index) {
-                      final story = stories[index];
-                      return Center(
-                        child: Text(
-                          story.user.username, // Cambia esto al atributo que desees mostrar
-                          style: const TextStyle(fontSize: 24),
-                        ),
-                      );
-                    },
-                  ),
-                  // Botón "Atrás" a la izquierda
-                  if (_hasMorePagesPrevious)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: GestureDetector(
-                        onTap: _isLoading ? null : _goToPreviousPage, // Deshabilitar botón si está cargando
-                        child: Container(
-                          color: Colors.grey.withOpacity(0.5), // Hacer el fondo transparente
-                          width: 40, // Ajusta el ancho según tus necesidades
-                        ),
-                      ),
-                    ),
-                  // Botón "Adelante" a la derecha
-                  if (_hasMorePages)
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: GestureDetector(
-                        onTap: _isLoading ? null : _goToNextPage, // Deshabilitar botón si está cargando
-                        child: Container(
-                          color: Colors.grey.withOpacity(0.5), // Hacer el fondo transparente
-                          width: 40, // Ajusta el ancho según tus necesidades
-                        ),
-                      ),
-                    ),
-                ],
+      body: _initialLoading
+        ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue)) // Mostrar un indicador de carga si se están cargando las historias
+        : Stack(
+            children: [
+              // Contenido del PageView en el fondo
+              PageView.builder(
+                itemCount: stories.length,
+                itemBuilder: (context, index) {
+                  final story = stories[index];
+                  _stories = story.stories;
+                  _user = story.user;
+                  return _buildStoryPage(_stories, _user);
+                },
               ),
+              // Botón "Atrás" a la izquierda
+              if (_hasMorePagesPrevious)
+                Positioned(
+                  left: 0,
+                  top: 120,
+                  bottom: 0,
+                  child: GestureDetector(
+                    onTap: _isLoading ? null : _goToPreviousPage, // Deshabilitar botón si está cargando
+                    child: Container(
+                      color: Colors.grey.withOpacity(0.5), // Hacer el fondo transparente
+                      width: 50, // Ajusta el ancho según tus necesidades
+                    ),
+                  ),
+                ),
+              // Botón "Adelante" a la derecha
+              if (_hasMorePages)
+                Positioned(
+                  right: 0,
+                  top: 120,
+                  bottom: 0,
+                  child: GestureDetector(
+                    onTap: _isLoading ? null : _goToNextPage, // Deshabilitar botón si está cargando
+                    child: Container(
+                      color: Colors.grey.withOpacity(0.5), // Hacer el fondo transparente
+                      width: 50, // Ajusta el ancho según tus necesidades
+                    ),
+                  ),
+                ),
+              Positioned(
+                top: MediaQuery.of(context).size.height / 2 - 25, // Centra verticalmente los botones
+                left: 16, // Espacio a la izquierda para el botón de atrás
+                child:_buildNavigationButton(Icons.arrow_back)// Oculta el botón si no hay historias anteriores
+              ),
+              Positioned(
+                top: MediaQuery.of(context).size.height / 2 - 25, // Centra verticalmente los botones
+                right: 16, // Espacio a la derecha para el botón de adelante
+                child:_buildNavigationButton(Icons.arrow_forward)// Oculta el botón si no hay historias siguientes
+              ),
+            ],
+          ),
+    );
+  }
+
+  Widget _buildStoryPage(List<Story> _stories, User? _user) {
+    return Stack(
+      children: [
+        // Contenido de la historia actual
+        Center(
+          child: FullScreenStory(
+            imageUrl: _stories.first.relationships.file.first.attributes.url, // Asume que hay una imagen
+            username: _user?.username ?? '...', // Valor por defecto
+            timestamp: _formatTimestamp(_stories.first.attributes.createdAt), // Proporciona un valor adecuado o por defecto
+            profileAvatarUrl: _user?.profilePhotoUrl, // Valor por defecto
+          ),
+        ),
+        Positioned(
+          top: 40, // Ajusta esta posición para elevar las barras de progreso
+          left: 0,
+          right: 0,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center, // Centrar las barras de progreso
+            children: [
+              for (int i = 0; i < _stories.length; i++)
+                Row(
+                  children: [
+                    Container(
+                      width: (MediaQuery.of(context).size.width / _stories.length) - 16, // Ancho proporcional menos espacio
+                      height: 2, // Altura de la barra (más pequeña)
+                      child: LinearProgressIndicator(
+                        value: 1, // Valor del progreso específico de cada historia
+                        backgroundColor: Colors.grey.withOpacity(0.5),
+                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.greyLigth), // Color de la barra
+                      ),
+                    ),
+                    // Espacio entre las barras
+                    if (i < _stories.length - 1) const SizedBox(width: 8), // Separación entre barras
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNavigationButton(IconData icon) {
+    return Container(
+      width: 40, // Ancho del contenedor
+      height: 40, // Altura del contenedor
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.grey.withOpacity(0.5), // Color de fondo gris
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: AppColors.whiteapp), // Color del ícono
+        onPressed: (){
+          print('hola');
+          },
+        padding: EdgeInsets.zero, // Eliminar padding adicional
       ),
     );
+  }
+
+  String _formatTimestamp(DateTime createdAt) {
+    final difference = DateTime.now().difference(createdAt);
+    if (difference.inSeconds < 60) {
+      return '${difference.inSeconds} segundos';
+    } else if (difference.inMinutes < 60) {
+      return '${difference.inMinutes} minutos';
+    } else if (difference.inHours < 24) {
+      return '${difference.inHours} horas';
+    } else {
+      return '${difference.inDays} día';
+    }
   }
 
 }

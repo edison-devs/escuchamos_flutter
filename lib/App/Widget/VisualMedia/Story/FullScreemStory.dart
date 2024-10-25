@@ -9,6 +9,7 @@ class FullScreenStory extends StatelessWidget {
   final String username;
   final String timestamp; // Hora de la historia
   final String? profileAvatarUrl; // URL del avatar de perfil
+  final bool showOptionsIcon; // Nueva variable para mostrar o no los tres puntos
 
   const FullScreenStory({
     Key? key,
@@ -16,6 +17,7 @@ class FullScreenStory extends StatelessWidget {
     required this.username,
     required this.timestamp,
     this.profileAvatarUrl,
+    this.showOptionsIcon = false, // Valor por defecto en false
   }) : super(key: key);
 
   @override
@@ -136,16 +138,17 @@ class FullScreenStory extends StatelessWidget {
                   right: 16, // Pegado al borde derecho
                   child: Row(
                     children: [
-                      GestureDetector(
-                        onTap: () {
-                          // Aquí puedes agregar la lógica para abrir el menú de opciones
-                          print("Ícono de tres puntos tocado");
-                        },
-                        child: const Icon(
-                          Icons.more_vert,
-                          color: Colors.white,
+                      if (showOptionsIcon) // Condición para mostrar los tres puntos
+                        GestureDetector(
+                          onTap: () {
+                            // Aquí puedes agregar la lógica para abrir el menú de opciones
+                            print("Ícono de tres puntos tocado");
+                          },
+                          child: const Icon(
+                            Icons.more_vert,
+                            color: Colors.white,
+                          ),
                         ),
-                      ),
                       const SizedBox(width: 8.0), // Espacio entre los tres puntos y la "X"
                       GestureDetector(
                         onTap: () {
@@ -167,3 +170,4 @@ class FullScreenStory extends StatelessWidget {
     );
   }
 }
+
