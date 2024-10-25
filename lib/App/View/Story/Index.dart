@@ -29,6 +29,8 @@ class _IndexStoryState extends State<IndexStory> {
   List<Story> _stories = [];
   User? _user;
   int _currentStoryIndex = 0;
+  Timer? _timer; // Para el temporizador
+  List<double> _progressList = [];
 
   final filters = {
     'pag': '1',
@@ -40,6 +42,12 @@ class _IndexStoryState extends State<IndexStory> {
     page = widget.page;
     super.initState();
     fetchStories(); // Carga las historias inicialmente
+  }
+
+  @override
+    void dispose() {
+      _timer?.cancel(); // Cancelar el temporizador cuando se destruya el widget
+      super.dispose();
   }
 
   Future<void> fetchStories() async {
@@ -95,17 +103,76 @@ class _IndexStoryState extends State<IndexStory> {
     if (_hasMorePages) {
       setState(() {
         page++;
-        fetchStories(); // Cargar más historias
+        fetchStories().then((_) {
+          _currentStoryIndex = 0; // Reinicia el índice al cambiar de página
+        });
       });
     }
   }
 
   void _goToPreviousPage() {
-    if (_hasMorePagesPrevious && page > 1) { // Asegúrate de que la página no sea menor que 1
+    if (_hasMorePagesPrevious && page > 1) {
       setState(() {
         page--;
-        fetchStories(); // Cargar historias anteriores
+        fetchStories().then((_) {
+          _currentStoryIndex = 0; // Reinicia el índice al cambiar de página
+        });
       });
+    }
+  }
+
+  // void _resetTimer() {
+  //   _startTimer(); // Reiniciar el temporizador
+  // }
+
+//   void _startTimer() {
+//     _timer?.cancel(); // Cancelar el temporizador anterior
+//     _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la historia actual
+//  // Llamar a la función para enviar la visualización de la historia
+
+//     _timer = Timer.periodic(Duration(milliseconds: 50), (timer) {
+//         if (_progressList[_currentStoryIndex] < 1.0) {
+//           setState(() {
+//             _progressList[_currentStoryIndex] += 0.01; // Incrementar el progreso
+//           });
+//         } else {
+//           if (_currentStoryIndex < _stories.length - 1) {
+//             setState(() {
+//               _currentStoryIndex++; // Avanzar a la siguiente historia
+//               _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la nueva historia
+//             });
+//             // Actualizar el ID de la historia actual
+//           } else {
+//             _timer?.cancel(); // Cancelar el temporizador
+//             Navigator.of(context).pop(); // Cerrar la vista cuando se terminen las historias
+//           }
+//         }
+//     });
+//   }
+
+  void _nextStory() {
+    if (_currentStoryIndex < _stories.length - 1) {
+      setState(() {
+        _currentStoryIndex++;
+        // Verificar si está en la última historia para ocultar el botón de adelantar
+      });
+    } else if (_hasMorePages) {
+      // Si no hay más historias pero hay más páginas, carga más historias
+      _goToNextPage();
+    } else {
+      Navigator.of(context).pop(); // Cierra la vista si no hay más historias o páginas
+    }
+  }
+
+  void _previousStory() {
+    if (_currentStoryIndex > 0) {
+      setState(() {
+        _currentStoryIndex--;
+        // Verificar si está en la primera historia para ocultar el botón de retroceder
+      });
+    } else if (_hasMorePagesPrevious && page > 1) {
+      // Si hay más historias anteriores, carga más historias de la página anterior
+      _goToPreviousPage();
     }
   }
 
@@ -136,7 +203,7 @@ class _IndexStoryState extends State<IndexStory> {
                   child: GestureDetector(
                     onTap: _isLoading ? null : _goToPreviousPage, // Deshabilitar botón si está cargando
                     child: Container(
-                      color: Colors.grey.withOpacity(0.5), // Hacer el fondo transparente
+                      color: Colors.transparent, // Hacer el fondo transparente
                       width: 50, // Ajusta el ancho según tus necesidades
                     ),
                   ),
@@ -150,21 +217,26 @@ class _IndexStoryState extends State<IndexStory> {
                   child: GestureDetector(
                     onTap: _isLoading ? null : _goToNextPage, // Deshabilitar botón si está cargando
                     child: Container(
-                      color: Colors.grey.withOpacity(0.5), // Hacer el fondo transparente
+                      color: Colors.transparent, // Hacer el fondo transparente
                       width: 50, // Ajusta el ancho según tus necesidades
                     ),
                   ),
                 ),
-              Positioned(
-                top: MediaQuery.of(context).size.height / 2 - 25, // Centra verticalmente los botones
-                left: 16, // Espacio a la izquierda para el botón de atrás
-                child:_buildNavigationButton(Icons.arrow_back)// Oculta el botón si no hay historias anteriores
-              ),
-              Positioned(
-                top: MediaQuery.of(context).size.height / 2 - 25, // Centra verticalmente los botones
-                right: 16, // Espacio a la derecha para el botón de adelante
-                child:_buildNavigationButton(Icons.arrow_forward)// Oculta el botón si no hay historias siguientes
-              ),
+                Positioned(
+                  top: MediaQuery.of(context).size.height / 2 - 25, // Centra verticalmente los botones
+                  left: 16, // Espacio a la izquierda para el botón de atrás
+                  child: _currentStoryIndex > 0 || _hasMorePagesPrevious
+                    ? _buildNavigationButton(Icons.arrow_back, _previousStory)
+                    : SizedBox.shrink(), 
+                ),
+
+                Positioned(
+                  top: MediaQuery.of(context).size.height / 2 - 25, // Centra verticalmente los botones
+                  right: 16, // Espacio a la derecha para el botón de adelante
+                  child: _currentStoryIndex < _stories.length - 1 || _hasMorePages
+                    ? _buildNavigationButton(Icons.arrow_forward, _nextStory)
+                    : SizedBox.shrink(), // Oculta el botón si no hay historias siguientes
+                ),
             ],
           ),
     );
@@ -176,9 +248,9 @@ class _IndexStoryState extends State<IndexStory> {
         // Contenido de la historia actual
         Center(
           child: FullScreenStory(
-            imageUrl: _stories.first.relationships.file.first.attributes.url, // Asume que hay una imagen
+            imageUrl: _stories[_currentStoryIndex].relationships.file.first.attributes.url, // Asume que hay una imagen
             username: _user?.username ?? '...', // Valor por defecto
-            timestamp: _formatTimestamp(_stories.first.attributes.createdAt), // Proporciona un valor adecuado o por defecto
+            timestamp: _formatTimestamp(_stories[_currentStoryIndex].attributes.createdAt), // Proporciona un valor adecuado o por defecto
             profileAvatarUrl: _user?.profilePhotoUrl, // Valor por defecto
           ),
         ),
@@ -212,7 +284,7 @@ class _IndexStoryState extends State<IndexStory> {
     );
   }
 
-  Widget _buildNavigationButton(IconData icon) {
+  Widget _buildNavigationButton(IconData icon, VoidCallback onPressed) {
     return Container(
       width: 40, // Ancho del contenedor
       height: 40, // Altura del contenedor
@@ -222,9 +294,7 @@ class _IndexStoryState extends State<IndexStory> {
       ),
       child: IconButton(
         icon: Icon(icon, color: AppColors.whiteapp), // Color del ícono
-        onPressed: (){
-          print('hola');
-          },
+        onPressed: onPressed,
         padding: EdgeInsets.zero, // Eliminar padding adicional
       ),
     );
