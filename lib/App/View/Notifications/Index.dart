@@ -12,13 +12,14 @@ import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.d
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Notification/NotificationListView.dart';
-import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingScreen.dart';
-import 'package:escuchamos_flutter/App/Widget/VisualMedia/ProfileAvatar.dart';
+// import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingScreen.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/UserService.dart';
 import 'package:escuchamos_flutter/Api/Model/UserModels.dart' as user_model;
 
 final FlutterSecureStorage _storage = FlutterSecureStorage();
+int notificationId_ = 0;
 
 class IndexNotifications extends StatefulWidget {
   int page = 1;
@@ -33,7 +34,6 @@ class IndexNotifications extends StatefulWidget {
 }
 
 class _IndexNotificationsState extends State<IndexNotifications> {
-
   final filters = {
     'pag': '10',
     'page': null,
@@ -48,18 +48,25 @@ class _IndexNotificationsState extends State<IndexNotifications> {
   bool _isLoading = false;
   bool _hasMorePages = true;
   bool _isInitialLoading = true;
+  NotificationModel? _notification;
   user_model.UserModel? _user;
   String? imageProvider;
+  bool _submitting = false;
+  int _id = 0;
+  bool _isAddButtonVisible = false;
 
   @override
   void initState() {
     super.initState();
+    _getData();
     _callUser();
     setState(() {
       widget.page = 1;
     });
-
-    _IsSeen();  //quitar esto
+    if (widget.type != null){
+      _isSeen();
+    }
+    
     notification.addListener(_onNotificationChange);
 
     _scrollController = ScrollController()
@@ -78,13 +85,22 @@ class _IndexNotificationsState extends State<IndexNotifications> {
   }
 
   Future<void> _reload() async {
+    _isSeen();
     setState(() {
       widget.page = 1;
       notifications.clear();
       _hasMorePages = true;
       _isInitialLoading = true;
+      _isAddButtonVisible = false;
     });
     await fetchNotifications();
+  }
+
+  Future<void> _getData() async {
+    final id = await _storage.read(key: 'user') ?? '';
+    setState(() {
+      _id = int.parse(id);
+    });
   }
 
   String? _getFileUrlByType(String type) {
@@ -94,26 +110,26 @@ class _IndexNotificationsState extends State<IndexNotifications> {
       );
       return file!.attributes.url;
     } catch (e) {
-      return null; // Retorna null si no se encuentra el archivo
+      return null;
     }
   }
 
   void _onNotificationChange() {
-      if (!mounted) return;
-      if (notification.value > localNotificationValue) {
-        if (mounted) {
-          setState(() {
-            showPopup = true;
-          });
-        }
-      } else {
-        if (mounted) {
-          setState(() {
-            showPopup = false;
-          });
-        }
+    if (!mounted) return;
+    if (notification.value > localNotificationValue) {
+      if (mounted) {
+        setState(() {
+          showPopup = true;
+        });
+      }
+    } else {
+      if (mounted) {
+        setState(() {
+          showPopup = false;
+        });
       }
     }
+  }
 
   Future<void> _callUser() async {
     final user = await _storage.read(key: 'user') ?? '0';
@@ -155,7 +171,51 @@ class _IndexNotificationsState extends State<IndexNotifications> {
     }
   }
 
-  Future<void> _IsSeen() async {
+  Future<void> _YouSaw(String model, int objectId, int id) async {
+    final youSawCommand = YouSawCommand(YouSawService());
+
+    setState(() {
+      _submitting = true;
+    });
+
+    try {
+      final response = await youSawCommand.execute(model, objectId, id);
+      if (mounted) {
+        if (response is SuccessResponse) {
+          setState(() {
+            notificationId_ = id;
+          });
+
+          await _callNotification();
+        } else {
+          await showDialog(
+            context: context,
+            builder: (context) => AutoClosePopupFail(
+              child: const FailAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print(e);
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Error de Flutter',
+            message: 'Espera un poco, pronto lo solucionaremos.',
+          ),
+        );
+      }
+    } finally {
+      setState(() {
+        _submitting = false;
+      });
+    }
+  }
+
+  Future<void> _isSeen() async {
     final isSeenCommand = IsSeenCommand(IsSeenService());
     try {
       final response = await isSeenCommand.execute();
@@ -185,7 +245,47 @@ class _IndexNotificationsState extends State<IndexNotifications> {
     }
   }
 
-Future<void> fetchNotifications() async {
+  Future<void> _IsRead() async {
+    final isReadCommand = IsReadCommand(IsReadService());
+    try {
+      final response = await isReadCommand.execute();
+      if (mounted) {
+        if (response is SuccessResponse) {
+          showDialog(
+            context: context,
+            builder: (context) => AutoClosePopup(
+              child: const SuccessAnimationWidget(),
+              message: response.message,
+            ),
+          );
+          if (response.statusCode == 200) {
+            _reload();
+          }
+        } else {
+          await showDialog(
+            context: context,
+            builder: (context) => AutoClosePopupFail(
+              child: const FailAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print(e);
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Error de Flutter',
+            message: 'Espera un poco, pronto lo solucionaremos.',
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> fetchNotifications() async {
     if (_isLoading || !_hasMorePages || !mounted) return;
 
     final id = await _storage.read(key: 'user') ?? '';
@@ -197,7 +297,11 @@ Future<void> fetchNotifications() async {
     }
 
     filters['page'] = widget.page.toString();
-    filters['receiver_user_id'] = id.toString();
+    if (widget.type != null){
+      filters['type'] = widget.type;
+    }else{
+      filters['receiver_user_id'] = id.toString();
+    }
 
     final nofiticationCommand = NotificationCommandIndex(NotificationIndex(), filters);
 
@@ -239,6 +343,72 @@ Future<void> fetchNotifications() async {
         setState(() {
           _isLoading = false;
           _isInitialLoading = false;
+          _isAddButtonVisible = true;
+        });
+      }
+    }
+  }
+
+  Future<void> _callNotification() async {
+    try {
+      final postCommand =
+          NotificationCommandShow(NotificationShow(), notificationId_);
+      final response = await postCommand.execute();
+
+      print('lo hace');
+      if (mounted) {
+        if (response is NotificationModel) {
+          if (notificationId_ != 0) {
+            setState(() {
+              _notification = response;
+              int notificationIndex = notifications.indexWhere(
+                  (notification) => notification.id == notificationId_);
+              if (notificationIndex >= 0 && notificationIndex < notifications.length) {
+                if (_notification?.data.attributes.isRead != null) {
+                  notifications[notificationIndex].attributes.isRead =
+                      _notification!.data.attributes.isRead;
+                }
+
+                if (_notification?.data.relationships.user?.groupId != null &&
+                  notifications[notificationIndex].relationships.user?.groupId != null &&
+                    _notification!.data.relationships.user!.groupId!.isNotEmpty) {
+                  notifications[notificationIndex].relationships.user!.groupId![0] =
+                      _notification!.data.relationships.user!.groupId![0];
+                }
+
+                if (_notification?.data.relationships.user?.profilePhotoUrl != null) {
+                  notifications[notificationIndex].relationships.user?.profilePhotoUrl =
+                      _notification!.data.relationships.user!.profilePhotoUrl;
+                }
+
+                if (_notification?.data.relationships.user?.username != null) {
+                  notifications[notificationIndex].relationships.user?.username =
+                      _notification!.data.relationships.user!.username;
+                }
+              }
+            });
+          }
+        } else {
+          setState(() {
+            notifications.removeWhere(
+                (notification) => notification.id == notificationId_);
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Error de Flutter',
+            message: e.toString(),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          notificationId_ = 0;
         });
       }
     }
@@ -252,113 +422,120 @@ Future<void> fetchNotifications() async {
   }
 
   @override
-    Widget build(BuildContext context) {
-      return Scaffold(
-        backgroundColor: AppColors.whiteapp,
-        body: Stack(
-          children: [
-            Center(
-              child: Column(
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      mainAxisAlignment:
-                          MainAxisAlignment.start, // Alinear al inicio
-                      children: [
-                        ProfileAvatar(
-                          avatarSize: 30.0,
-                          iconSize: 15.0,
-                          imageProvider: imageProvider != null
-                            ? NetworkImage(imageProvider!)
-                            : null,
-                          onPressed: () {
-                          },
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.whiteapp,
+      body: Stack(
+        children: [
+          Center(
+            child: Column(
+              children: <Widget>[
+                if (_isAddButtonVisible)
+                Row(
+                  children: [
+                    const Spacer(),
+                    if (widget.type == null) 
+                      const Text(
+                        'Marcar todas como leídas',
+                        style: TextStyle(
+                          fontSize: 15.0, // Ajusta el tamaño a lo que necesites
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.black,
                         ),
-                        const SizedBox(
-                            width: 8.0),
-                        const Text(
-                          'Notificaciones',
-                          style: TextStyle(
-                            fontSize: AppFond.title,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.black,
-                          ),
-                          textScaleFactor: 1.0,
+                        textScaleFactor: 1.0,
+                      ),
+                    if (widget.type == null)                    
+                      IconButton(
+                        onPressed: () {
+                          _IsRead();
+                        },
+                        icon: const Icon(
+                          MaterialIcons.published_with_changes,
+                          color: AppColors.grey,
+                          size: 25,
                         ),
-                      ],
-                    ),
-                  ),
-                  const Divider(
-                    thickness: 1,
-                    color: AppColors.inputLigth,
-                    indent: 16,
-                    endIndent: 16,
-                  ),
-                  Expanded(
-                    child: _isInitialLoading
-                        ? CustomLoadingIndicator(color: AppColors.primaryBlue)
-                        : notifications.isEmpty
-                            ? const Center(
-                                child: Text(
-                                  'No hay notificaciones.',
-                                  style: TextStyle(
-                                    fontSize: AppFond.subtitle,
-                                    color: AppColors.black,
-                                  ),
-                                  textScaleFactor: 1.0,
+                      ),
+                  ],
+                ),
+                Expanded(
+                  child: _isInitialLoading
+                      ? CustomLoadingIndicator(color: AppColors.primaryBlue)
+                      : notifications.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'No hay notificaciones.',
+                                style: TextStyle(
+                                  fontSize: AppFond.subtitle,
+                                  color: AppColors.black,
                                 ),
-                              )
-                            : ListView.builder(
-                                controller: _scrollController,
-                                itemCount:
-                                notifications.length + (_isLoading ? 1 : 0),
-                                itemBuilder: (context, index) {
-                                  if (index == notifications.length) {
-                                    return SizedBox(
-                                      height: 60.0,
-                                      child: Center(
-                                        child: CustomLoadingIndicator(
-                                            color: AppColors.primaryBlue),
-                                      ),
-                                    );
-                                  }
-                                  final datum = notifications[index];
-                                  final user = datum.relationships.user;
-                                  bool isVerified = user?.groupId != null &&
-                                      (user!.groupId!.contains(1) ||
-                                          user.groupId!.contains(2));
-                                  return NotificationListView(
-                                    username: user?.username,
-                                    profileImage: user?.profilePhotoUrl,
-                                    message: datum.attributes.message,
-                                    isVerified: isVerified,
-                                    isRead: datum.attributes.isRead,
-                                  );
-                                },
-                                padding: EdgeInsets.only(bottom: _hasMorePages ? 0 : 70.0),
+                                textScaleFactor: 1.0,
                               ),
-                  ),
-                ],
+                            )
+                          : ListView.builder(
+                              controller: _scrollController,
+                              itemCount: notifications.length + (_isLoading ? 1 : 0),
+                              itemBuilder: (context, index) {
+                                if (index == notifications.length) {
+                                  return SizedBox(
+                                    height: 60.0,
+                                    child: Center(
+                                      child: CustomLoadingIndicator(
+                                          color: AppColors.primaryBlue),
+                                    ),
+                                  );
+                                }
+                                final datum = notifications[index];
+                                final user = datum.relationships.user;
+                                bool isVerified = user?.groupId != null &&
+                                    (user!.groupId!.contains(1) ||
+                                        user.groupId!.contains(2));
+                                return NotificationListView(
+                                  username: user?.username,
+                                  profileImage: user?.profilePhotoUrl,
+                                  message: datum.attributes.message,
+                                  isVerified: isVerified,
+                                  isRead: datum.attributes.isRead,
+                                  receiverUser: datum.relationships.receiverUser?.username,
+                                  onPressed: () {
+                                    if (datum.attributes.isRead == false &&  widget.type == null) {
+                                      _submitting = true;
+                                      String model = datum.attributes.modelName;
+                                      int objectId = datum.attributes.objectId;
+                                      int id = datum.id;
+                                      _YouSaw(model, objectId, id);
+                                    }else if (widget.type != null) {
+                                      setState(() {
+                                        notificationId_ = datum.id;
+                                      });
+                                      _callNotification();
+                                    }
+                                  },
+                                );
+                              },
+                              padding: EdgeInsets.only(
+                                  bottom: _hasMorePages ? 0 : 70.0),
+                            ),
+                ),
+              ],
+            ),
+          ),
+          if (showPopup)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: NotificationPopup(
+                message: '¡Tienes nuevas notificaciones!',
+                onDismiss: () {
+                  setState(() {
+                    showPopup = false;
+                  });
+                  _reload();
+                },
               ),
             ),
-            if (showPopup)
-              Positioned(
-                top: 6,
-                left: 0,
-                right: 0,
-                child: NotificationPopup(
-                  message: '¡Tienes nuevas notificaciones!',
-                  onDismiss: () {
-                    setState(() {
-                      showPopup = false;
-                    });
-                  },
-                ),
-              ),
-          ],
-        ),
-      );
-    }
+        ],
+      ),
+    );
   }
-
+}

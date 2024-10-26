@@ -8,8 +8,7 @@ class NotificationBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Tamaño fijo para la altura del círculo
-    double circleHeight = 16; // Altura fija
+    double circleHeight = 16;
 
     final textPainter = TextPainter(
       text: TextSpan(
@@ -17,7 +16,7 @@ class NotificationBadge extends StatelessWidget {
         style: const TextStyle(
           color: Colors.white,
           fontSize: 10,
-          fontWeight: FontWeight.bold, // Negrita
+          fontWeight: FontWeight.bold,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -25,16 +24,15 @@ class NotificationBadge extends StatelessWidget {
     );
     textPainter.layout();
 
-    // Tamaño del círculo basado en el ancho del texto, manteniendo altura constante
     double circleWidth =
-        textPainter.size.width + 9; // Añadir más padding a los lados
+        textPainter.size.width + 9;
 
     return Container(
       width: circleWidth,
       height: circleHeight,
       decoration: BoxDecoration(
         color: Colors.red,
-        borderRadius: BorderRadius.circular(10), // Bordes redondeados
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Center(
         child: Text(
@@ -42,7 +40,7 @@ class NotificationBadge extends StatelessWidget {
           style: const TextStyle(
             color: Colors.white,
             fontSize: 11,
-            fontWeight: FontWeight.bold, // Negrita
+            fontWeight: FontWeight.bold,
           ),
         ),
       ),

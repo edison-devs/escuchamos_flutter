@@ -110,9 +110,8 @@ class _NewPostState extends State<NewPost> {
     try {
       int typePost;
 
-      // Asigna el tipo de publicación basado en isEscuchamos
       if (isEscuchamos) {
-        typePost = 4; // Tipo de publicación 4 si isEscuchamos es true
+        typePost = 4;
       } else {
         typePost = _mediaFiles.isNotEmpty ? 2 : 1; // 2 si hay archivos, 1 si no hay
       }
@@ -168,9 +167,8 @@ class _NewPostState extends State<NewPost> {
         ),
       );
     } finally {
-      // Asegúrate de restablecer el estado de submitting
       setState(() {
-        submitting = false; // Desactiva el indicador de carga
+        submitting = false;
       });
     }
   }

@@ -43,6 +43,7 @@ class _NestedCommentsState extends State<NestedComments> {
   String? _mediaUrl;
   String? _reactionsCount;
   String? _repliesCount;
+  String? _usernameUser;
   int? postId;
   int _id = 0;
   bool _submitting = false;
@@ -143,7 +144,7 @@ class _NestedCommentsState extends State<NestedComments> {
         if (response is CommentModel) {
           setState(() {
             _comment = response;
-            _username = _comment!.data.relationships.user.username;
+            _usernameUser = _comment!.data.relationships.user.username;
             _profilePhotoUrl = _comment?.data.relationships.user.profilePhotoUrl;
             _body = _comment?.data.attributes.body;
             _mediaUrl = _comment?.data.relationships.file.firstOrNull?.attributes.url;
@@ -475,7 +476,7 @@ class _NestedCommentsState extends State<NestedComments> {
                         CommentWidget(
                           reaction: reactionStates[0],
                           onLikeTap: () => _commentReaction(0, _comment!.data.id),
-                          usernameUser: _username ?? '...',
+                          usernameUser: _usernameUser ?? '...',
                           profilePhotoUser: _profilePhotoUrl ?? '',
                           onProfileTap: () {
                             int userId = _comment!.data.relationships.user.id;

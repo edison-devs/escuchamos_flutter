@@ -7,7 +7,7 @@ import 'dart:convert';
 final FlutterSecureStorage _storage = FlutterSecureStorage();
 class IsSeenService {
   Future<ServiceResponse> isSeen() async {
-    final url = Uri.parse('${ApiUrl.baseUrl}notifications/seen/');
+    final url = Uri.parse('${ApiUrl.baseUrl}notification/seen/');
     final token = await _storage.read(key: 'token') ?? '';
 
     final headers = {
@@ -26,10 +26,60 @@ class IsSeenService {
   }
 }
 
+class IsReadService {
+  Future<ServiceResponse> isRead() async {
+    final url = Uri.parse('${ApiUrl.baseUrl}notification/read/');
+    final token = await _storage.read(key: 'token') ?? '';
+
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Token $token',
+    };
+
+    final response = await http.get(
+      url,
+      headers: headers,
+    );
+    return ServiceResponse.fromJsonString(
+      utf8.decode(response.bodyBytes),
+      response.statusCode,
+    );
+  }
+}
+
+class YouSawService {
+  Future<ServiceResponse> youSaw(String model, int objectId, int id ) async {
+    final url = Uri.parse('${ApiUrl.baseUrl}notification/is-read/');
+    final token = await _storage.read(key: 'token') ?? '';
+
+    final body = jsonEncode({
+      'model': model,
+      'object_id': objectId,
+      'id': id,
+    });
+
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Token $token',
+    };
+
+    final response = await http.post(
+      url,
+      headers: headers,
+      body: body,
+    );
+
+    return ServiceResponse.fromJsonString(
+      utf8.decode(response.bodyBytes),
+      response.statusCode,
+    );
+  }
+}
+
 class NotificationIndex {
   Future<ServiceResponse> fetchData(Map<String, String?> filters) async {
 
-    var uri = Uri.parse('${ApiUrl.baseUrl}notifications/');
+    var uri = Uri.parse('${ApiUrl.baseUrl}notification/');
     final token = await _storage.read(key: 'token') ?? '';
 
     if (filters.isNotEmpty) {
@@ -42,6 +92,25 @@ class NotificationIndex {
         uri = uri.replace(query: queryString);
       }
     }
+
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Token $token',
+    };
+
+    var response = await http.get(uri, headers: headers);
+
+    return ServiceResponse.fromJsonString(
+      utf8.decode(response.bodyBytes),
+      response.statusCode,
+    );
+  }
+}
+
+class NotificationShow {
+  Future<ServiceResponse> fetchShow(int id) async {
+    var uri = Uri.parse('${ApiUrl.baseUrl}notification/$id');
+    final token = await _storage.read(key: 'token') ?? '';
 
     final headers = {
       'Content-Type': 'application/json',
