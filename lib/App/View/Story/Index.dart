@@ -8,6 +8,8 @@ import 'package:escuchamos_flutter/App/Widget/VisualMedia/Story/FullScreemStory.
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
+import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 
 FlutterSecureStorage _storage = FlutterSecureStorage();
 
@@ -33,6 +35,8 @@ class _IndexStoryState extends State<IndexStory> {
   List<double> _progressList = [];
   bool _isPaused = false; // Estado de pausa del temporizador
 
+  ValueNotifier<int> currentStoryId = ValueNotifier<int>(0);
+
   final filters = {
     'pag': '1',
     'page': null,
@@ -46,9 +50,10 @@ class _IndexStoryState extends State<IndexStory> {
   }
 
   @override
-    void dispose() {
-      _timer?.cancel(); // Cancelar el temporizador cuando se destruya el widget
-      super.dispose();
+  void dispose() {
+    _timer?.cancel(); // Cancelar el temporizador cuando se destruya el widget
+    currentStoryId.dispose(); // Limpiar el ValueNotifier
+    super.dispose();
   }
 
   Future<void> fetchStories() async {
@@ -117,14 +122,39 @@ class _IndexStoryState extends State<IndexStory> {
     }
   }
 
+  Future<void> _postStoryView() async {
+    try {
+      var response = await StoryViewCommandPost(StoryViewPost()).execute(currentStoryId.value);
+      if (response is SuccessResponse) {
+        print('Solicitud exitosa $response');
+      } else if (response == 1) {
+        print('Solicitud exitosa, pero sin contenido (204)');
+      } else {
+        await showDialog(
+          context: context,
+          builder: (context) => AutoClosePopupFail(
+            child: const FailAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }
+    } catch (e) {
+      print(e);
+      showDialog(
+        context: context,
+        builder: (context) => PopupWindow(
+          title: 'Error',
+          message: e.toString(),
+        ),
+      );
+    }
+  }
+  
   void _goToNextPage() {
     if (_hasMorePages) {
       setState(() {
         page++;
-        fetchStories().then((_) {
-          // Reinicia el índice y la lista de progreso aquí
-          _currentStoryIndex = 0; // Reinicia el índice al cambiar de página
-        });
+        fetchStories();
       });
     } else {
       Navigator.of(context).pop();
@@ -135,10 +165,7 @@ class _IndexStoryState extends State<IndexStory> {
     if (_hasMorePagesPrevious && page > 1) {
       setState(() {
         page--;
-        fetchStories().then((_) {
-          // Reinicia el índice y la lista de progreso aquí
-          _currentStoryIndex = 0; // Reinicia el índice al cambiar de página
-        });
+        fetchStories();
       });
     }
   }
@@ -150,7 +177,13 @@ class _IndexStoryState extends State<IndexStory> {
   void _startTimer() {
     _timer?.cancel(); // Cancelar el temporizador anterior
     _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la historia actual
- // Llamar a la función para enviar la visualización de la historia
+    // Llamar a la función para enviar la visualización de la historia
+
+    currentStoryId.value = _stories[_currentStoryIndex].id;
+
+    if (!_stories[_currentStoryIndex].isRead) {
+      _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+    }
 
     _timer = Timer.periodic(Duration(milliseconds: 50), (timer) {
       if (!_isPaused) { //
@@ -165,6 +198,11 @@ class _IndexStoryState extends State<IndexStory> {
               _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la nueva historia
             });
             // Actualizar el ID de la historia actual
+            currentStoryId.value = _stories[_currentStoryIndex].id;
+
+            if (!_stories[_currentStoryIndex].isRead) {
+              _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+            }
           } else {
             _timer?.cancel(); // Cancelar el temporizador
             _goToNextPage();
@@ -181,7 +219,16 @@ class _IndexStoryState extends State<IndexStory> {
         _currentStoryIndex++;
         _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la siguiente
       });
-    } else if (_hasMorePages) {
+
+       // Actualizar el ID de la historia actual
+      currentStoryId.value = _stories[_currentStoryIndex].id;
+
+      // Solo registrar visualización de la nueva historia si no ha sido leída
+      if (!_stories[_currentStoryIndex].isRead) {
+        _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+      }
+      _resetTimer();
+    } else{
       // Si no hay más historias pero hay más páginas, carga más historias
       _goToNextPage();
     }
@@ -194,7 +241,17 @@ class _IndexStoryState extends State<IndexStory> {
         _currentStoryIndex--;
         _progressList[_currentStoryIndex] = 0.0; // Reiniciar el progreso para la historia anterior
       });
-    } else if (_hasMorePagesPrevious && page > 1) {
+
+      // Actualizar el ID de la historia actual
+      currentStoryId.value = _stories[_currentStoryIndex].id;
+
+      // Solo registrar visualización de la nueva historia si no ha sido leída
+      if (!_stories[_currentStoryIndex].isRead) {
+        _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+      }
+      _resetTimer();
+
+    } else{
       // Si hay más historias anteriores, carga más historias de la página anterior
       _goToPreviousPage();
     }
@@ -341,16 +398,16 @@ class _IndexStoryState extends State<IndexStory> {
     );
   }
 
-  String _formatTimestamp(DateTime createdAt) {
+  String _formatTimestamp(DateTime createdAt) { 
     final difference = DateTime.now().difference(createdAt);
     if (difference.inSeconds < 60) {
-      return '${difference.inSeconds} segundos';
+      return difference.inSeconds == 1 ? "1 s" : "${difference.inSeconds} s";
     } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes} minutos';
+      return difference.inMinutes == 1 ? "1 min" : "${difference.inMinutes} min";
     } else if (difference.inHours < 24) {
-      return '${difference.inHours} horas';
+      return difference.inHours == 1 ? "1 h" : "${difference.inHours} h";
     } else {
-      return '${difference.inDays} día';
+      return difference.inDays == 1 ? "1 d" : "${difference.inDays} d";
     }
   }
 

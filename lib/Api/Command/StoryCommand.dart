@@ -33,43 +33,37 @@ class StoryCommandIndex {
   }
 }
 
-// class PostCommandCreate {
-//   final PostCreate _postCreateService;
+class StoryCommandCreate {
+  final StoryCreate _storyCreateService;
 
-//   PostCommandCreate(this._postCreateService);
+  StoryCommandCreate(this._storyCreateService);
 
-//   Future<dynamic> execute({
-//     String? body, 
-//     int? typePost, 
-//     int? postId,
-//     List<File>? files}) async {
-//     try {
-//       var response = await _postCreateService.createPost(
-//         body: body,  
-//         typePost: typePost,
-//         postId: postId,
-//         files: files,
-//       );
+  Future<dynamic> execute({
+    File? file}) async {
+    try {
+      var response = await _storyCreateService.createStory(
+        file: file,
+      );
 
-//       if (response.statusCode == 201) {
-//         return SuccessResponse.fromServiceResponse(response);
-//       } else if (response.statusCode == 500) {
-//         return InternalServerError.fromServiceResponse(response);
-//       } else {
-//         var content = response.body['validation'] ?? response.body['error'];
-//         if (content is String) {
-//           return SimpleErrorResponse.fromServiceResponse(response);
-//         }
-//         return ValidationResponse.fromServiceResponse(response);
-//       }
-//     } on SocketException catch (e) {
-//       return ApiError();
-//     } on FlutterError catch (flutterError) {
-//       throw Exception(
-//           'Error en la aplicación Flutter: ${flutterError.message}');
-//     }
-//   }
-// }
+      if (response.statusCode == 201) {
+        return SuccessResponse.fromServiceResponse(response);
+      } else if (response.statusCode == 500) {
+        return InternalServerError.fromServiceResponse(response);
+      } else {
+        var content = response.body['validation'] ?? response.body['error'];
+        if (content is String) {
+          return SimpleErrorResponse.fromServiceResponse(response);
+        }
+        return ValidationResponse.fromServiceResponse(response);
+      }
+    } on SocketException catch (e) {
+      return ApiError();
+    } on FlutterError catch (flutterError) {
+      throw Exception(
+          'Error en la aplicación Flutter: ${flutterError.message}');
+    }
+  }
+}
 
 class StoryGroupedCommandShow {
   final StoryGroupedShow _storyGroupedShowService;
@@ -163,33 +157,33 @@ class StoryViewCommandPost {
 //   }
 // }
 
-// class DeleteCommandPost {
-//   final PostDelete _postDeleteService;
+class DeleteCommandStory {
+  final StoryDelete _storyDeleteService;
 
-//   DeleteCommandPost(this._postDeleteService);
+  DeleteCommandStory(this._storyDeleteService);
 
-//   Future<dynamic> execute({required int id}) async {
-//     try {
-//       // Llamar a la función PostUpload con los parámetros file y type
-//       var response = await _postDeleteService.deletePost(id);
+  Future<dynamic> execute({required int id}) async {
+    try {
+      // Llamar a la función StoryUpload con los parámetros file y type
+      var response = await _storyDeleteService.deleteStory(id);
 
-//       // Manejar la respuesta según el código de estado
-//       if (response.statusCode == 202) {
-//         return SuccessResponse.fromServiceResponse(response);
-//       } else if (response.statusCode == 500) {
-//         return InternalServerError.fromServiceResponse(response);
-//       } else {
-//         var content = response.body['validation'] ?? response.body['error'];
-//         if (content is String) {
-//           return SimpleErrorResponse.fromServiceResponse(response);
-//         }
-//         return ValidationResponse.fromServiceResponse(response);
-//       }
-//     } on SocketException catch (e) {
-//       return ApiError();
-//     } on FlutterError catch (flutterError) {
-//       throw Exception(
-//           'Error en la aplicación Flutter: ${flutterError.message}');
-//     }
-//   }
-// }
+      // Manejar la respuesta según el código de estado
+      if (response.statusCode == 202) {
+        return SuccessResponse.fromServiceResponse(response);
+      } else if (response.statusCode == 500) {
+        return InternalServerError.fromServiceResponse(response);
+      } else {
+        var content = response.body['validation'] ?? response.body['error'];
+        if (content is String) {
+          return SimpleErrorResponse.fromServiceResponse(response);
+        }
+        return ValidationResponse.fromServiceResponse(response);
+      }
+    } on SocketException catch (e) {
+      return ApiError();
+    } on FlutterError catch (flutterError) {
+      throw Exception(
+          'Error en la aplicación Flutter: ${flutterError.message}');
+    }
+  }
+}

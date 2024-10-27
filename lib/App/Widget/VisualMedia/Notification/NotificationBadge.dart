@@ -1,3 +1,4 @@
+import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:flutter/material.dart';
 
 class NotificationBadge extends StatelessWidget {
@@ -14,34 +15,35 @@ class NotificationBadge extends StatelessWidget {
       text: TextSpan(
         text: notificationText,
         style: const TextStyle(
-          color: Colors.white,
-          fontSize: 10,
+          color: AppColors.whiteapp,
+          fontSize: AppFond.notification - 1,
           fontWeight: FontWeight.bold,
         ),
       ),
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
+      textScaleFactor: 1.0,
     );
     textPainter.layout();
 
-    double circleWidth =
-        textPainter.size.width + 9;
+    double circleWidth = textPainter.size.width + 9;
 
     return Container(
       width: circleWidth,
       height: circleHeight,
       decoration: BoxDecoration(
-        color: Colors.red,
+        color: AppColors.errorRed,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Center(
         child: Text(
           notificationText,
           style: const TextStyle(
-            color: Colors.white,
-            fontSize: 11,
+            color: AppColors.whiteapp,
+            fontSize: AppFond.notification,
             fontWeight: FontWeight.bold,
           ),
+          textScaleFactor: 1.0,
         ),
       ),
     );

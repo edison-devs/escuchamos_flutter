@@ -1,10 +1,19 @@
+import 'dart:io';
+
 import 'package:escuchamos_flutter/Api/Command/StoryCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/StoryModels.dart';
 import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
+import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
+import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/FilePreview.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Story/CustomStoryPopup.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Story/FilePreviewStory.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/UserService.dart';
@@ -13,6 +22,7 @@ import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/View/User/Profile/NavigatorUser.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Story/StoryListView.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'; // Actualiza con la ruta correcta
+import 'package:image/image.dart' as img;
 
 FlutterSecureStorage _storage = FlutterSecureStorage();
 
@@ -36,6 +46,7 @@ class _HomeState extends State<Home> {
   bool _hasMorePages = true;
   bool _initialLoading = true;
   int page = 1;
+  bool submitting = false; // Variable para el checkbox
 
   final filters = {
     'pag': '10',
@@ -60,6 +71,15 @@ class _HomeState extends State<Home> {
     fetchStories();
   }
 
+  Future<void> reloadView() async {
+    setState(() {
+      page = 1;
+      stories.clear();
+      _hasMorePages = true;
+      _initialLoading = true;
+    });
+  fetchStories();
+  }
 
   Future<void> _getData() async {
     final id = await _storage.read(key: 'user') ?? '';
@@ -129,6 +149,7 @@ class _HomeState extends State<Home> {
         if (response is StoryGroupedModel) {
           setState(() {
             _showBorder = true;
+            _showAddIcon = false;
             _story = response; // Establecer _post aquí
             _isGradientBorder = _story?.data.allRead;
           });
@@ -212,7 +233,154 @@ class _HomeState extends State<Home> {
       }
     }
   }
-  
+
+  Future<void> _pickMedia(BuildContext context) async {
+    final ImagePicker _picker = ImagePicker(); // Inicializa el ImagePicker
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext context) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.whiteapp,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
+          ),
+          padding: EdgeInsets.zero,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(
+                  CupertinoIcons.photo_camera_solid,
+                  size: AppFond.iconShare,
+                  color: AppColors.black,
+                ),
+                title: const Text(
+                  'Tomar Foto',
+                  style: TextStyle(fontSize: AppFond.subtitle, color: AppColors.black),
+                  textScaleFactor: 1.0,
+                ),
+                onTap: () async {
+                  // Abrir la cámara
+                  final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+                  if (pickedFile != null) {
+                    // Aquí puedes manejar la imagen capturada, por ejemplo, pasándola a tu widget ImagePreview
+                    Navigator.pop(context); // Cierra el modal
+                    Navigator.pop(context); // Cierra el modal
+                    _showImagePreview(File(pickedFile.path)); // Llama a la función para mostrar la vista previa
+                  }
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  CupertinoIcons.photo_fill,
+                  size: AppFond.iconShare,
+                  color: AppColors.black,
+                ),
+                title: const Text(
+                  'Elegir Foto Existente',
+                  style: TextStyle(fontSize: AppFond.subtitle, color: AppColors.black),
+                  textScaleFactor: 1.0,
+                ),
+                onTap: () async {
+                  // Abrir la galería
+                  final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+                  if (pickedFile != null) {
+                    // Aquí puedes manejar la imagen seleccionada
+                    Navigator.pop(context); // Cierra el modal
+                    Navigator.pop(context); // Cierra el modal
+                    _showImagePreview(File(pickedFile.path)); // Llama a la función para mostrar la vista previa
+                  }
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showImagePreview(File image) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => FilePreviewStory(
+          image: image,
+          username: _username ?? '...', // Cambia esto según tus necesidades
+          profileAvatarUrl: _profilePhotoUrl, // Cambia esto según tus necesidades
+          onConfirm: ()  async {
+            final compressedImage = await _compressImage(image);
+            await _storyCreate(compressedImage);
+          },
+          onCancel: () {
+            Navigator.pop(context); // Cierra el modal
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<File> _compressImage(File file) async {
+    final originalImage = img.decodeImage(await file.readAsBytes());
+
+    // Redimensionar la imagen
+    final resizedImage =
+        img.copyResize(originalImage!, width: 800); // Ajusta según necesites
+
+    // Codificar la imagen redimensionada a bytes
+    final compressedBytes =
+        img.encodeJpg(resizedImage, quality: 80); // Ajusta la calidad
+
+    // Crear un archivo temporal para la imagen comprimida
+    final tempFile = File('${file.parent.path}/temp_compressed.jpg');
+    await tempFile.writeAsBytes(compressedBytes);
+
+    return tempFile; // Devuelve el archivo comprimido
+  }
+
+  Future<void> _storyCreate(File image) async {
+    setState(() {
+      submitting = true; // Activa el indicador de carga
+    });
+    try {
+
+      var response = await StoryCommandCreate(StoryCreate()).execute(
+        file: image,
+      );
+
+      if (response is SuccessResponse) {
+        Navigator.pop(context); // Cierra el modal
+        _callStory();
+        // showDialog(
+        //   context: context,
+        //   builder: (context) => AutoClosePopup(
+        //     child: SuccessAnimationWidget(), // Aquí se pasa la animación
+        //     message: response.message,
+        //   ),
+        // );
+      } else
+        await showDialog(
+          context: context,
+          builder: (context) => AutoClosePopupFail(
+            child: const FailAnimationWidget(), // Aquí se pasa la animación
+            message: response.message,
+          ),
+        );
+    } catch (e) {
+      showDialog(
+        context: context,
+        builder: (context) => PopupWindow(
+          title: 'Error',
+          message: e.toString(),
+        ),
+      );
+    } finally {
+      setState(() {
+        submitting = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -239,7 +407,28 @@ class _HomeState extends State<Home> {
                       showBorder: _showBorder,
                       isMyStory: true,
                       onIconTap: () {
-                        Navigator.pushNamed(context, 'new-story');
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (BuildContext context) {
+                            return AlertDialog(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24.0), // Bordes redondeados
+                              ),
+                              backgroundColor: AppColors.whiteapp,
+                              contentPadding: const EdgeInsets.all(16.0),
+                              content: DialogContent(
+                                title: 'Crear Historia',
+                                onClose: () {
+                                  Navigator.of(context).pop(); // Cierra el diálogo
+                                },
+                                onOptionSelected: () {
+                                  _pickMedia(context);
+                                },
+                              ),
+                            );
+                          },
+                        );
                       },
                       onStoryTap: () {
                         int userId = _id;
@@ -280,6 +469,8 @@ class _HomeState extends State<Home> {
                         'index-stories',
                         arguments: {
                           'page': index,
+                        }).then((_) {
+                          reloadView();
                         },
                       );
                     },
@@ -291,7 +482,7 @@ class _HomeState extends State<Home> {
           // Espacio para el contenido principal
           SliverFillRemaining(
             child: NavigatorUser(
-              initialTab: 'posts', // O 'shares', según la lógica que necesites
+              initialTab: 'posts',
             ),
           ),
         ],

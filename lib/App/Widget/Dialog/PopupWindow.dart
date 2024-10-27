@@ -70,8 +70,8 @@ class PopupWindow extends StatelessWidget {
           child: const Text(
             'Aceptar',
             style: TextStyle(
-              fontSize: AppFond.subtitle, // Tamaño de la fuente del texto del botón
-              fontWeight: FontWeight.bold, // Negrita para mayor énfasis
+              color: AppColors.black,
+              fontSize: AppFond.subtitle,
             ),
           ),
           onPressed: () {

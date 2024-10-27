@@ -102,18 +102,18 @@ class NotificationListView extends StatelessWidget {
             if (profileImage != null)
               ProfileAvatar(
                 imageProvider: NetworkImage(profileImage!),
-                avatarSize: 55.0,
+                avatarSize: AppFond.avatarSizeNotification,
                 showBorder: true,
               )
             else if (username != null)
               ProfileAvatar(
-                avatarSize: 55.0,
+                avatarSize: AppFond.avatarSizeNotification,
                 showBorder: true,
               )
             else
               const Icon(
                 Icons.admin_panel_settings,
-                size: 55.0,
+                size: AppFond.avatarSizeNotification,
                 color: AppColors.inputBasic,
               ),
             const SizedBox(width: 12.0),
@@ -124,7 +124,7 @@ class NotificationListView extends StatelessWidget {
                   RichText(
                     text: TextSpan(
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: AppFond.subtitle,
                         color: AppColors.black,
                       ),
                       children: [
@@ -133,7 +133,7 @@ class NotificationListView extends StatelessWidget {
                             text: username,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                              fontSize: AppFond.username,
                             ),
                           ),
                           const WidgetSpan(child: SizedBox(width: 2)),
@@ -141,11 +141,11 @@ class NotificationListView extends StatelessWidget {
                             const WidgetSpan(
                               child: Icon(
                                 Icons.verified,
-                                size: 16,
+                                size: AppFond.iconVerified,
                                 color: AppColors.primaryBlue,
                               ),
                             ),
-                          const WidgetSpan(child: SizedBox(width: 5)),
+                          const WidgetSpan(child: SizedBox(width: 2)),
                         ],
                         TextSpan(
                           text: message,
@@ -153,7 +153,7 @@ class NotificationListView extends StatelessWidget {
                             fontWeight: username != null
                                 ? FontWeight.normal
                                 : FontWeight.bold,
-                            fontSize: 14,
+                            fontSize: AppFond.subtitle,
                           ),
                         ),
                       ],
@@ -165,7 +165,7 @@ class NotificationListView extends StatelessWidget {
                     _formatDate(createdAt),
                     style: const TextStyle(
                       color: AppColors.grey,
-                      fontSize: 12,
+                      fontSize: AppFond.date,
                     ),
                   ),
                 ],
@@ -185,9 +185,7 @@ class NotificationListView extends StatelessWidget {
     if (difference.inSeconds < 60) {
       return difference.inSeconds == 1 ? "1 s" : "${difference.inSeconds} s";
     } else if (difference.inMinutes < 60) {
-      return difference.inMinutes == 1
-          ? "1 min"
-          : "${difference.inMinutes} min";
+      return difference.inMinutes == 1 ? "1 min" : "${difference.inMinutes} min";
     } else if (difference.inHours < 24) {
       return difference.inHours == 1 ? "1 h" : "${difference.inHours} h";
     } else if (difference.inDays < 7) {

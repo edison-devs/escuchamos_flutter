@@ -50,6 +50,8 @@ class AppFond {
   static const double count = 15.0;
   static const double countComment = 14.0;
   static const double response = 14.0;
+  static const double notification = 10.0;
+  static const double notificationLabel = 15.0;
 
 // ----------------------------Iconos---------------------------------------------//
   static const double iconVerified = 14.0;
@@ -61,6 +63,7 @@ class AppFond {
   static const double avatarSize = 40.0;
   static const double avatarSizeSmall = 25.0;
   static const double avatarSizeShare = 30.0;
+  static const double avatarSizeNotification = 55.0;
   static const double iconSize = 25.0;
   static const double iconSizeSmall = 15.0;
   static const double iconSizeShare = 20.0;

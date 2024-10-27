@@ -6,7 +6,6 @@ import 'package:escuchamos_flutter/App/View/Post/NewRepost.dart';
 import 'package:escuchamos_flutter/App/View/Post/Show.dart';
 import 'package:escuchamos_flutter/App/View/Admin/Report/NavigatorReport.dart';
 import 'package:escuchamos_flutter/App/View/Story/Index.dart';
-import 'package:escuchamos_flutter/App/View/Story/NewStory.dart';
 import 'package:escuchamos_flutter/App/View/Story/Show.dart';
 import 'package:escuchamos_flutter/NoConnectionScreen.dart';
 import 'package:flutter/material.dart';
@@ -127,16 +126,6 @@ class AppRoutes {
       );
     },
 
-    // 'navigator-post': (context) {
-    //   final args =
-    //       ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-    //   final initialTab = args['initialTab'] as String;
-    //   final userId = args['userId'] as int;
-    //   return NavigatorFollow(
-    //     initialTab: initialTab, userId: userId,
-    //   );
-    // },
-
     // pantalla de comentarios
     'index-comments': (context) {
       final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
@@ -174,7 +163,6 @@ class AppRoutes {
       return NewRepost(postId: postId);
     },
 
-    'new-story': (context) => MyApp(),
     'show-story': (context) {
       final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       final userId = args['userId'] as int;

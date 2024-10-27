@@ -111,6 +111,7 @@ class MaterialIcons {
   static const IconData addCircle = Icons.add_circle; 
   static const IconData notificationsOutlined = Icons.notifications_outlined; 
   static const IconData notifications = Icons.notifications; 
+  static const IconData reload = Icons.replay_rounded; 
 
 }
 

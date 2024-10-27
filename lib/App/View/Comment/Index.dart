@@ -349,6 +349,8 @@ class _IndexCommentState extends State<IndexComment> {
         file: mediaUrl != null ? File(mediaUrl) : null,
       );
 
+      print("Tipo de archivo: ${mediaUrl.runtimeType}");
+
       if (response is ValidationResponse) {
         if (response.key['body'] != null) {
           setState(() {

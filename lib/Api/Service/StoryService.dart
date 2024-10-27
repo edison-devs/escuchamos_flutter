@@ -40,51 +40,34 @@ class StoryIndex {
   }
 }
 
-// class StoryCreate {
-//   Future<ServiceResponse> createStory({
-//     String? body,
-//     int? typePost,
-//     int? postId,
-//     List<File>? files,
-//     }) async {
+class StoryCreate {
+  Future<ServiceResponse> createStory({
+    File? file }) async {
 
-//     final url = Uri.parse('${ApiUrl.baseUrl}post/');
-//     final token = await _storage.read(key: 'token') ?? '';
+    final url = Uri.parse('${ApiUrl.baseUrl}story/');
+    final token = await _storage.read(key: 'token') ?? '';
 
-//     final headers = {
-//         'Authorization': 'Token $token',
-//       };
+    final headers = {
+        'Authorization': 'Token $token',
+      };
 
-//       // Crear una solicitud multipart
-//       var request = http.MultipartRequest('POST', url);
-//       request.headers.addAll(headers);
+    // Crear una solicitud multipart
+    var request = http.MultipartRequest('POST', url);
+    request.headers.addAll(headers);
 
-//       // Adjuntar múltiples archivos al cuerpo del formulario bajo el mismo campo 'file'
-//       if (files != null) {
-//         for (var file in files) {
-//           request.files.add(await http.MultipartFile.fromPath('file', file.path));
-//         }
-//       }
+    if (file != null) {
+      request.files.add(await http.MultipartFile.fromPath('file', file.path));
+    }
 
-//       // Agregar otros campos solo si no son nulos
-//       if (body != null && body.isNotEmpty) {
-//         request.fields['body'] = body;
-//       }
+    final streamedResponse = await request.send();
 
-//       if (postId != null && postId.toString().isNotEmpty) {
-//         request.fields['post_id'] = postId.toString();
-//       }
-//       request.fields['type_post_id'] = typePost.toString(); 
-
-//     final streamedResponse = await request.send();
-
-//     final response = await http.Response.fromStream(streamedResponse);
-//     return ServiceResponse.fromJsonString(
-//       utf8.decode(response.bodyBytes),
-//       response.statusCode,
-//     );
-//   }
-// }
+    final response = await http.Response.fromStream(streamedResponse);
+    return ServiceResponse.fromJsonString(
+      utf8.decode(response.bodyBytes),
+      response.statusCode,
+    );
+  }
+}
 
 class StoryGroupedShow {
   Future<ServiceResponse> showStoryGrouped(int id) async {
@@ -170,27 +153,27 @@ class StoryViewPost {
 //   }
 // }
 
-// class PostDelete {
-//   Future<ServiceResponse> deletePost(int id) async {
-//     // Define el URL al que se enviará la solicitud POST
-//     final url = Uri.parse('${ApiUrl.baseUrl}post/$id/');
-//     final token = await _storage.read(key: 'token') ?? '';
+class StoryDelete {
+  Future<ServiceResponse> deleteStory(int id) async {
+    // Define el URL al que se enviará la solicitud POST
+    final url = Uri.parse('${ApiUrl.baseUrl}story/$id/');
+    final token = await _storage.read(key: 'token') ?? '';
 
 
-//     // Define las cabeceras para la solicitud
-//     final headers = {
-//       'Content-Type': 'application/json',
-//       'Authorization': 'Token $token', // Añadir el token en las cabeceras
-//     };
+    // Define las cabeceras para la solicitud
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Token $token', // Añadir el token en las cabeceras
+    };
 
-//     final response = await http.delete(
-//       url,
-//       headers: headers,
-//     );
+    final response = await http.delete(
+      url,
+      headers: headers,
+    );
 
-//     return ServiceResponse.fromJsonString(
-//       utf8.decode(response.bodyBytes),
-//       response.statusCode,
-//     );
-//   }
-// }
+    return ServiceResponse.fromJsonString(
+      utf8.decode(response.bodyBytes),
+      response.statusCode,
+    );
+  }
+}

@@ -426,7 +426,7 @@ class CommentSimpleWidget extends StatelessWidget {
                         _formatDate(createdAt),
                         style: const TextStyle(
                           color: AppColors.grey,
-                          fontSize: AppFond.count,
+                          fontSize: AppFond.date,
                         ),
                       ),
                     ),

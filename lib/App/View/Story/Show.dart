@@ -5,14 +5,15 @@ import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
+import 'package:escuchamos_flutter/App/Widget/Dialog/ShowConfirmationDialog.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Story/FullScreemStory.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 FlutterSecureStorage _storage = FlutterSecureStorage();
-
 class ShowStory extends StatefulWidget {
   final int userId;
 
@@ -31,12 +32,15 @@ class _ShowStoryState extends State<ShowStory> {
   Timer? _timer; // Para el temporizador
   List<double> _progressList = []; // Progreso de cada historia
   bool _isPaused = false; // Estado de pausa del temporizador
+  int _id = 0;
+  int? _userId;
 
   ValueNotifier<int> currentStoryId = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
+    _getData();
     _callStory();
   }
 
@@ -47,6 +51,14 @@ class _ShowStoryState extends State<ShowStory> {
     super.dispose();
   }
 
+  Future<void> _getData() async {
+    final id = await _storage.read(key: 'user') ?? '';
+
+    setState(() {
+      _id = int.parse(id);
+    });
+  }
+
   Future<void> _callStory() async {
     final storyCommand = StoryGroupedCommandShow(StoryGroupedShow(), widget.userId);
       try {
@@ -55,6 +67,7 @@ class _ShowStoryState extends State<ShowStory> {
               if (response is StoryGroupedModel) {
                   setState(() {
                       _story = response;
+                      _userId = _story?.data.user.id;
                       _username = _story?.data.user.username;
                       _profilePhotoUrl = _story?.data.user.profilePhotoUrl;
                       _stories = _story?.data.stories ?? [];
@@ -123,6 +136,48 @@ class _ShowStoryState extends State<ShowStory> {
         builder: (context) => PopupWindow(
           title: 'Error',
           message: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _deleteStory(int id) async {
+    try {
+      var response = await DeleteCommandStory(StoryDelete()).execute(id: id);
+
+      if (response is SuccessResponse) {
+        _stories.removeWhere((story) => story.id == id);
+
+        if (_stories.isEmpty) {
+          // Si no quedan historias, cierra la vista actual
+          Navigator.pop(context);
+        } else {
+          // Si aún quedan historias, actualiza el ID de la historia actual
+          currentStoryId.value = _stories[_currentStoryIndex].id;
+        }
+        
+        // await showDialog(
+        //   context: context,
+        //   builder: (context) => AutoClosePopup(
+        //     child: const SuccessAnimationWidget(),
+        //     message: response.message,
+        //   ),
+        // );
+      } else {
+        await showDialog(
+          context: context,
+          builder: (context) => AutoClosePopupFail(
+            child: const FailAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }
+    } catch (e) {
+      showDialog(
+        context: context,
+        builder: (context) => PopupWindow(
+          title: 'Error',
+          message: 'Espera un poco, pronto lo solucionaremos.',
         ),
       );
     }
@@ -207,9 +262,60 @@ class _ShowStoryState extends State<ShowStory> {
       if (!_stories[_currentStoryIndex].isRead) {
         _postStoryView(); // Llamar a la función para enviar la visualización de la historia
       }
-
       _resetTimer(); // Reiniciar el temporizador al navegar a la historia anterior
     }
+  }
+
+  void _pauseTimer() {
+    setState(() {
+      _isPaused = true; // Pausar el temporizador
+    });
+  }
+
+  // Método para reanudar el temporizador
+  void _resumeTimer() {
+    setState(() {
+      _isPaused = false; // Reanudar el temporizador
+    });
+    _resetTimer(); // Reiniciar el temporizador
+  }
+
+  void _showOptionsModal(BuildContext context) {
+    _pauseTimer();
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+          child: Container(
+            decoration: const BoxDecoration(
+              color: AppColors.whiteapp,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
+            ),
+            padding: EdgeInsets.zero,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(CupertinoIcons.delete_solid, color: AppColors.errorRed),
+                  title: const Text(
+                    'Eliminar',
+                    style: TextStyle(color: AppColors.errorRed, fontSize: AppFond.subtitle),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context); // Cerrar el modal primero
+                    _deleteStory(currentStoryId.value);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ).then((_) {
+      // Este bloque se ejecuta cuando se cierra el modal
+      _resumeTimer(); // Reanuda el temporizador
+    });
   }
 
   @override
@@ -241,6 +347,10 @@ class _ShowStoryState extends State<ShowStory> {
                       username: _username ?? '...',
                       timestamp: _formatTimestamp(_stories[_currentStoryIndex].attributes.createdAt),
                       profileAvatarUrl: _profilePhotoUrl,
+                      showOptionsIcon: _id == _userId,
+                      onIconTap: () {
+                        _showOptionsModal(context);
+                      }
                     ),
                   ),
                   Positioned(
@@ -254,7 +364,7 @@ class _ShowStoryState extends State<ShowStory> {
                           Row(
                             children: [
                               Container(
-                                width: (MediaQuery.of(context).size.width / _stories.length) - 16, // Ancho proporcional menos espacio
+                                width: (MediaQuery.of(context).size.width / _stories.length) - 10, // Ancho proporcional menos espacio
                                 height: 2, // Altura de la barra (más pequeña)
                                 child: LinearProgressIndicator(
                                   value: _progressList[i], // Valor del progreso específico de cada historia
@@ -309,13 +419,14 @@ class _ShowStoryState extends State<ShowStory> {
   String _formatTimestamp(DateTime createdAt) {
     final difference = DateTime.now().difference(createdAt);
     if (difference.inSeconds < 60) {
-      return '${difference.inSeconds} segundos';
+      return difference.inSeconds == 1 ? "1 s" : "${difference.inSeconds} s";
     } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes} minutos';
+      return difference.inMinutes == 1 ? "1 min" : "${difference.inMinutes} min";
     } else if (difference.inHours < 24) {
-      return '${difference.inHours} horas';
+      return difference.inHours == 1 ? "1 h" : "${difference.inHours} h";
     } else {
-      return '${difference.inDays} día';
+      return difference.inDays == 1 ? "1 d" : "${difference.inDays} d";
     }
   }
+
 }

@@ -93,7 +93,7 @@ class PostWidget extends StatelessWidget {
     showConfirmationDialog(
       context,
       title: 'Confirmar eliminación',
-      content: '¿Estás seguro de que quieres eliminarlo? Esta acción no se puede deshacer.',
+      content: '¿Estás seguro de que quieres eliminarla? Esta acción no se puede deshacer.',
       onConfirmTap: () {
         if (onDeleteTap != null) {
           onDeleteTap!(); // Llama a la función de eliminación

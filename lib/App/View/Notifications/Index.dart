@@ -6,7 +6,7 @@ import 'package:escuchamos_flutter/Api/Service/NotificationService.dart';
 import 'package:escuchamos_flutter/Api/Command/NotificationCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/NotificationModels.dart';
 import 'package:escuchamos_flutter/Api/Service/NotificationLive.dart';
-import 'package:escuchamos_flutter/App/Widget/VisualMedia/NotificationPopup.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Notification/NotificationPopup.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -17,6 +17,7 @@ import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/UserService.dart';
 import 'package:escuchamos_flutter/Api/Model/UserModels.dart' as user_model;
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/CustomRefreshIndicator.dart';
 
 final FlutterSecureStorage _storage = FlutterSecureStorage();
 int notificationId_ = 0;
@@ -98,6 +99,7 @@ class _IndexNotificationsState extends State<IndexNotifications> {
       _countNotification();
     }
     setState(() {
+      showPopup = false;
       widget.page = 1;
       notifications.clear();
       _hasMorePages = true;
@@ -182,7 +184,7 @@ class _IndexNotificationsState extends State<IndexNotifications> {
     }
   }
 
-  Future<void> _YouSaw(String model, int objectId, int id) async {
+  Future<void> _youSaw(String model, int objectId, int id) async {
     final youSawCommand = YouSawCommand(YouSawService());
 
     setState(() {
@@ -199,13 +201,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
 
           await _callNotification();
         } else {
-          await showDialog(
-            context: context,
-            builder: (context) => AutoClosePopupFail(
-              child: const FailAnimationWidget(),
-              message: response.message,
-            ),
-          );
+          print('este');
+          notifications.removeWhere((notification) => notification.id == id);
+          // await showDialog(
+          //   context: context,
+          //   builder: (context) => AutoClosePopupFail(
+          //     child: const FailAnimationWidget(),
+          //     message: response.message,
+          //   ),
+          // );
         }
       }
     } catch (e) {
@@ -289,7 +293,7 @@ class _IndexNotificationsState extends State<IndexNotifications> {
     }
   }
 
-  Future<void> _IsRead() async {
+  Future<void> _isRead() async {
     final isReadCommand = IsReadCommand(IsReadService());
     try {
       final response = await isReadCommand.execute();
@@ -516,7 +520,7 @@ Future<void> _deleteNotification(int id) async {
                         const Text(
                           'Marcar todas como leídas',
                           style: TextStyle(
-                            fontSize: 15.0,
+                            fontSize: AppFond.notificationLabel,
                             fontWeight: FontWeight.w800,
                             color: AppColors.black,
                           ),
@@ -524,131 +528,133 @@ Future<void> _deleteNotification(int id) async {
                         ),
                         IconButton(
                           onPressed: () {
-                            _IsRead();
+                            _isRead();
                           },
                           icon: const Icon(
                             MaterialIcons.checkCircle,
                             color: AppColors.grey,
-                            size: 25,
+                            size: AppFond.iconSize,
                           ),
                         ),
+                        const SizedBox(width: 5)
                       ],
                     )
-                    else if (widget.reports == true && count != 0) 
-                      Column( // Usamos un Column para manejar el espacio vertical
+                  else if (widget.reports == true && count != 0) 
+                    Column( // Usamos un Column para manejar el espacio vertical
+                    children: [
+                      const SizedBox(height: 8.0), // Espacio arriba
+                      Row(
                         children: [
-                          const SizedBox(height: 8.0), // Espacio arriba
-                          Row(
-                            children: [
-                              const Spacer(),
-                              const Text(
-                                'Reportes sin resolver: ',
-                                style: TextStyle(
-                                  fontSize: 15.0, // Ajusta el tamaño a lo que necesites
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.black,
-                                ),
-                                textScaleFactor: 1.0,
-                              ),
-                              Text(
-                                '${count.toString()} ',
-                                style: const TextStyle(
-                                  fontSize: 15.0,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.black,
-                                ),
-                                textScaleFactor: 1.0,
-                              ),
-                              const Icon(
-                                MaterialIcons.gpp_maybe,
-                                color: AppColors.errorRed,
-                                size: 25,
-                              ),
-                              const SizedBox(width: 12.0),
-                            ],
+                          const Spacer(),
+                          const Text(
+                            'Reportes sin resolver: ',
+                            style: TextStyle(
+                              fontSize: AppFond.notificationLabel, // Ajusta el tamaño a lo que necesites
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.black,
+                            ),
+                            textScaleFactor: 1.0,
                           ),
-                          const SizedBox(height: 8.0), // Espacio abajo
+                          Text(
+                            '${count.toString()} ',
+                            style: const TextStyle(
+                              fontSize: AppFond.notificationLabel,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.black,
+                            ),
+                            textScaleFactor: 1.0,
+                          ),
+                          const Icon(
+                            MaterialIcons.gpp_maybe,
+                            color: AppColors.errorRed,
+                            size: AppFond.iconSize,
+                          ),
+                          const SizedBox(width: 12.0),
                         ],
                       ),
-                Expanded(
-                  child: _isInitialLoading
+                      const SizedBox(height: 8.0), // Espacio abajo
+                    ],
+                  ),
+                  if (showPopup) const SizedBox(height: 10),
+                  Expanded(
+                    child: _isInitialLoading
                       ? CustomLoadingIndicator(color: AppColors.primaryBlue)
                       : notifications.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'No hay notificaciones.',
-                                style: TextStyle(
-                                  fontSize: AppFond.subtitle,
-                                  color: AppColors.black,
-                                ),
-                                textScaleFactor: 1.0,
+                        ? const Center(
+                            child: Text(
+                              'No hay notificaciones.',
+                              style: TextStyle(
+                                fontSize: AppFond.subtitle,
+                                color: AppColors.black,
                               ),
-                            )
-                          : ListView.builder(
-                              controller: _scrollController,
-                              itemCount: notifications.length + (_isLoading ? 1 : 0),
-                              itemBuilder: (context, index) {
-                                if (index == notifications.length) {
-                                  return SizedBox(
-                                    height: 60.0,
-                                    child: Center(
-                                      child: CustomLoadingIndicator(
-                                          color: AppColors.primaryBlue),
-                                    ),
-                                  );
-                                }
-                                final datum = notifications[index];
-                                final user = datum.relationships.user;
-                                bool isVerified = user?.groupId != null &&
-                                    (user!.groupId!.contains(1) ||
-                                        user.groupId!.contains(2));
-                                return NotificationListView(
-                                  username: user?.username,
-                                  profileImage: user?.profilePhotoUrl,
-                                  message: datum.attributes.message,
-                                  isVerified: isVerified,
-                                  isRead: datum.attributes.isRead,
-                                  receiverUser: datum.relationships.receiverUser?.username,
-                                  createdAt: datum.attributes.createdAt,
-                                  onDeleteTap: () {
-                                    if (widget.type == null) {
-                                      _deleteNotification(datum.id);
-                                    }
-                                  },
-                                  onPressed: () {
-                                    if (datum.attributes.isRead == false &&  widget.type == null) {
-                                      _submitting = true;
-                                      String model = datum.attributes.modelName;
-                                      int objectId = datum.attributes.objectId;
-                                      int id = datum.id;
-                                      _YouSaw(model, objectId, id);
-                                    }else if (widget.type != null) {
-                                      setState(() {
-                                        notificationId_ = datum.id;
-                                      });
-                                      _callNotification();
-                                    }
-                                  },
-                                );
-                              },
-                              padding: EdgeInsets.only(
-                                  bottom: _hasMorePages ? 0 : 70.0),
+                              textScaleFactor: 1.0,
                             ),
-                ),
+                          )
+                        : CustomRefreshIndicator(
+                            onRefresh: _reload, 
+                            child: ListView.builder(
+                            controller: _scrollController,
+                            itemCount: notifications.length + (_isLoading ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index == notifications.length) {
+                                return SizedBox(
+                                  height: 60.0,
+                                  child: Center(
+                                    child: CustomLoadingIndicator(
+                                        color: AppColors.primaryBlue),
+                                  ),
+                                );
+                              }
+                              final datum = notifications[index];
+                              final user = datum.relationships.user;
+                              bool isVerified = user?.groupId != null &&
+                                  (user!.groupId!.contains(1) ||
+                                      user.groupId!.contains(2));
+                              return NotificationListView(
+                                username: user?.username,
+                                profileImage: user?.profilePhotoUrl,
+                                message: datum.attributes.message,
+                                isVerified: isVerified,
+                                isRead: datum.attributes.isRead,
+                                receiverUser: datum.relationships.receiverUser?.username,
+                                createdAt: datum.attributes.createdAt,
+                                onDeleteTap: () {
+                                  if (widget.type == null) {
+                                    _deleteNotification(datum.id);
+                                  }
+                                },
+                                onPressed: () {
+                                  if (datum.attributes.isRead == false &&  widget.type == null) {
+                                    _submitting = true;
+                                    String model = datum.attributes.modelName;
+                                    int objectId = datum.attributes.objectId;
+                                    int id = datum.id;
+                                    _youSaw(model, objectId, id);
+                                  }else if (widget.type != null) {
+                                    setState(() {
+                                      notificationId_ = datum.id;
+                                    });
+                                    _callNotification();
+                                  }
+                                },
+                              );
+                            },
+                            padding: EdgeInsets.only(
+                                bottom: _hasMorePages ? 0 : 70.0),
+                          ),
+                        )
+                  ),
               ],
             ),
           ),
           if (showPopup && widget.type == null)
             Positioned(
-              top: 0,
+              top: 5,
               left: 0,
               right: 0,
               child: NotificationPopup(
                 message: '¡Tienes nuevas notificaciones!',
                 onDismiss: () {
-                  setState(() {
-                    showPopup = false;
-                  });
                   _reload();
                 },
               ),

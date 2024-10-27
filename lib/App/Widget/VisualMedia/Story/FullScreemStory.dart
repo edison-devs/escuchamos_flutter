@@ -1,3 +1,4 @@
+import 'package:escuchamos_flutter/App/Widget/Dialog/ShowConfirmationDialog.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/ProfileAvatar.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,9 @@ class FullScreenStory extends StatelessWidget {
   final String timestamp; // Hora de la historia
   final String? profileAvatarUrl; // URL del avatar de perfil
   final bool showOptionsIcon; // Nueva variable para mostrar o no los tres puntos
+  final VoidCallback? onIconTap;
+  final VoidCallback? onShowTap;
+  final String? showViews; // Hora de la historia
 
   const FullScreenStory({
     Key? key,
@@ -18,8 +22,12 @@ class FullScreenStory extends StatelessWidget {
     required this.timestamp,
     this.profileAvatarUrl,
     this.showOptionsIcon = false, // Valor por defecto en false
+    this.onIconTap,
+    this.onShowTap,
+    this.showViews = '0',
   }) : super(key: key);
 
+  
   @override
   Widget build(BuildContext context) {
     return MediaQuery(
@@ -141,8 +149,7 @@ class FullScreenStory extends StatelessWidget {
                       if (showOptionsIcon) // Condición para mostrar los tres puntos
                         GestureDetector(
                           onTap: () {
-                            // Aquí puedes agregar la lógica para abrir el menú de opciones
-                            print("Ícono de tres puntos tocado");
+                            onIconTap!();
                           },
                           child: const Icon(
                             Icons.more_vert,
@@ -162,6 +169,41 @@ class FullScreenStory extends StatelessWidget {
                     ],
                   ),
                 ),
+                 // Ícono de ojo en la parte inferior central
+                Positioned(
+                  bottom: 16,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: showOptionsIcon // Condición para mostrar el ícono
+                      ? GestureDetector(
+                        onTap: () {
+                          onShowTap!();
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min, // Ajusta el ancho al contenido
+                          children: [
+                            const Icon(
+                              Icons.remove_red_eye,
+                              color: Colors.white,
+                              size: AppFond.iconSize,
+                            ),
+                            const SizedBox(width: 8.0), // Espacio entre el ícono y el texto
+                            Text(
+                              showViews ?? '0', // Texto que quieres mostrar al lado del ícono
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: AppFond.body, // Ajusta el tamaño de fuente si es necesario
+                              ),
+                              textScaleFactor: 1.0,
+                            ),
+                          ],
+                        ),
+                      )
+                    : Container(), // Widget vacío si no se debe mostrar el ícono
+                  ),
+                ),
+
               ],
             ),
           ),
