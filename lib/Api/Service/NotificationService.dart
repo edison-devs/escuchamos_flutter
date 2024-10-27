@@ -46,6 +46,32 @@ class IsReadService {
     );
   }
 }
+class CountNotificationService {
+  Future<ServiceResponse> count() async {
+    final url = Uri.parse('${ApiUrl.baseUrl}notification/count/');
+    final token = await _storage.read(key: 'token') ?? '';
+
+    final body = jsonEncode({
+      'type': 'report_',
+    });
+
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Token $token',
+    };
+
+    final response = await http.post(
+      url,
+      headers: headers,
+      body: body,
+    );
+
+    return ServiceResponse.fromJsonString(
+      utf8.decode(response.bodyBytes),
+      response.statusCode,
+    );
+  }
+}
 
 class YouSawService {
   Future<ServiceResponse> youSaw(String model, int objectId, int id ) async {
@@ -123,6 +149,28 @@ class NotificationShow {
       utf8.decode(response.bodyBytes),
       response.statusCode,
     );
+  }
+}
+
+class NotificationDelete {
+  Future<ServiceResponse> deleteNotification(int id) async {
+    final url = Uri.parse('${ApiUrl.baseUrl}notification/delete/$id/');
+    final token = await _storage.read(key: 'token') ?? '';
+
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Token $token',
+    };
+
+    final response = await http.delete(
+      url,
+      headers: headers,
+    );
+
+    return ServiceResponse.fromJsonString(
+      utf8.decode(response.bodyBytes),
+      response.statusCode,
+  );
   }
 }
 

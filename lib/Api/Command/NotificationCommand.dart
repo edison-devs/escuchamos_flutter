@@ -65,6 +65,35 @@ class IsReadCommand {
   }
 }
 
+class CountNotificationCommand {
+  final CountNotificationService _countNotificationService;
+
+  CountNotificationCommand(this._countNotificationService);
+
+  Future<dynamic> execute() async {
+    try {
+      var response = await _countNotificationService.count();
+
+      if (response.statusCode == 200) {
+        return SuccessResponse.fromServiceResponse(response);
+      } else if (response.statusCode == 500) {
+        return InternalServerError.fromServiceResponse(response);
+      } else {
+        var content = response.body['validation'] ?? response.body['error'];
+        if (content is String) {
+          return SimpleErrorResponse.fromServiceResponse(response);
+        }
+        return ValidationResponse.fromServiceResponse(response);
+      }
+    } on SocketException {
+      return ApiError();
+    } on FlutterError catch (flutterError) {
+      throw Exception(
+          'Error en la aplicación Flutter: ${flutterError.message}');
+    }
+  }
+}
+
 class YouSawCommand {
   final YouSawService _youSawService;
 
@@ -136,6 +165,36 @@ class NotificationCommandShow {
         return InternalServerError.fromServiceResponse(response);
       }
     } on SocketException {
+      return ApiError();
+    } on FlutterError catch (flutterError) {
+      throw Exception(
+          'Error en la aplicación Flutter: ${flutterError.message}');
+    }
+  }
+}
+
+class DeleteCommandNotification {
+  final NotificationDelete _notificationDeleteService;
+
+  DeleteCommandNotification(this._notificationDeleteService);
+
+  Future<dynamic> execute({required int id}) async {
+    try {
+
+      var response = await _notificationDeleteService.deleteNotification(id);
+
+      if (response.statusCode == 202) {
+        return SuccessResponse.fromServiceResponse(response);
+      } else if (response.statusCode == 500) {
+        return InternalServerError.fromServiceResponse(response);
+      } else {
+        var content = response.body['validation'] ?? response.body['error'];
+        if (content is String) {
+          return SimpleErrorResponse.fromServiceResponse(response);
+        }
+        return ValidationResponse.fromServiceResponse(response);
+      }
+    } on SocketException catch (e) {
       return ApiError();
     } on FlutterError catch (flutterError) {
       throw Exception(

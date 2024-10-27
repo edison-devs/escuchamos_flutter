@@ -24,9 +24,11 @@ int notificationId_ = 0;
 class IndexNotifications extends StatefulWidget {
   int page = 1;
   String? type;
+  bool? reports;
 
   IndexNotifications({
     this.type,
+    this.reports,
   });
 
   @override
@@ -53,6 +55,7 @@ class _IndexNotificationsState extends State<IndexNotifications> {
   String? imageProvider;
   bool _submitting = false;
   int _id = 0;
+  int count = 0;
   bool _isAddButtonVisible = false;
 
   @override
@@ -63,8 +66,11 @@ class _IndexNotificationsState extends State<IndexNotifications> {
     setState(() {
       widget.page = 1;
     });
-    if (widget.type != null){
+    if (widget.type == null){
       _isSeen();
+    }
+    if (widget.reports == true) {
+      _countNotification();
     }
     
     notification.addListener(_onNotificationChange);
@@ -85,7 +91,12 @@ class _IndexNotificationsState extends State<IndexNotifications> {
   }
 
   Future<void> _reload() async {
-    _isSeen();
+    if (widget.type == null) {
+      _isSeen();
+    }
+    if (widget.reports == true) {
+      _countNotification();
+    }
     setState(() {
       widget.page = 1;
       notifications.clear();
@@ -245,6 +256,39 @@ class _IndexNotificationsState extends State<IndexNotifications> {
     }
   }
 
+  Future<void> _countNotification() async {
+    final countNotificationCommand = CountNotificationCommand(CountNotificationService());
+    try {
+      final response = await countNotificationCommand.execute();
+      if (mounted) {
+        if (response is SuccessResponse) {
+          setState(() {
+            count = response.message;
+          });
+        } else {
+          await showDialog(
+            context: context,
+            builder: (context) => AutoClosePopupFail(
+              child: const FailAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print(e);
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Error de Flutter',
+            message: 'Espera un poco, pronto lo solucionaremos.',
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _IsRead() async {
     final isReadCommand = IsReadCommand(IsReadService());
     try {
@@ -355,7 +399,6 @@ class _IndexNotificationsState extends State<IndexNotifications> {
           NotificationCommandShow(NotificationShow(), notificationId_);
       final response = await postCommand.execute();
 
-      print('lo hace');
       if (mounted) {
         if (response is NotificationModel) {
           if (notificationId_ != 0) {
@@ -414,6 +457,41 @@ class _IndexNotificationsState extends State<IndexNotifications> {
     }
   }
 
+Future<void> _deleteNotification(int id) async {
+    try {
+      var response = await DeleteCommandNotification(NotificationDelete()).execute(id: id);
+
+      if (response is SuccessResponse) {
+        setState(() {
+          notifications.removeWhere((notification) => notification.id == id);
+        });
+        // await showDialog(
+        //   context: context,
+        //   builder: (context) => AutoClosePopup(
+        //     child: const SuccessAnimationWidget(),
+        //     message: response.message,
+        //   ),
+        // );
+      } else {
+        await showDialog(
+          context: context,
+          builder: (context) => AutoClosePopupFail(
+            child: const FailAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }
+    } catch (e) {
+      showDialog(
+        context: context,
+        builder: (context) => PopupWindow(
+          title: 'Error',
+          message: 'Espera un poco, pronto lo solucionaremos.',
+        ),
+      );
+    }
+  }
+
   @override
   void dispose() {
     notification.removeListener(_onNotificationChange);
@@ -431,32 +509,67 @@ class _IndexNotificationsState extends State<IndexNotifications> {
             child: Column(
               children: <Widget>[
                 if (_isAddButtonVisible)
-                Row(
-                  children: [
-                    const Spacer(),
-                    if (widget.type == null) 
-                      const Text(
-                        'Marcar todas como leídas',
-                        style: TextStyle(
-                          fontSize: 15.0, // Ajusta el tamaño a lo que necesites
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.black,
+                  if (widget.type == null) 
+                    Row(
+                      children: [
+                        const Spacer(),
+                        const Text(
+                          'Marcar todas como leídas',
+                          style: TextStyle(
+                            fontSize: 15.0,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.black,
+                          ),
+                          textScaleFactor: 1.0,
                         ),
-                        textScaleFactor: 1.0,
-                      ),
-                    if (widget.type == null)                    
-                      IconButton(
-                        onPressed: () {
-                          _IsRead();
-                        },
-                        icon: const Icon(
-                          MaterialIcons.published_with_changes,
-                          color: AppColors.grey,
-                          size: 25,
+                        IconButton(
+                          onPressed: () {
+                            _IsRead();
+                          },
+                          icon: const Icon(
+                            MaterialIcons.checkCircle,
+                            color: AppColors.grey,
+                            size: 25,
+                          ),
                         ),
+                      ],
+                    )
+                    else if (widget.reports == true && count != 0) 
+                      Column( // Usamos un Column para manejar el espacio vertical
+                        children: [
+                          const SizedBox(height: 8.0), // Espacio arriba
+                          Row(
+                            children: [
+                              const Spacer(),
+                              const Text(
+                                'Reportes sin resolver: ',
+                                style: TextStyle(
+                                  fontSize: 15.0, // Ajusta el tamaño a lo que necesites
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.black,
+                                ),
+                                textScaleFactor: 1.0,
+                              ),
+                              Text(
+                                '${count.toString()} ',
+                                style: const TextStyle(
+                                  fontSize: 15.0,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.black,
+                                ),
+                                textScaleFactor: 1.0,
+                              ),
+                              const Icon(
+                                MaterialIcons.gpp_maybe,
+                                color: AppColors.errorRed,
+                                size: 25,
+                              ),
+                              const SizedBox(width: 12.0),
+                            ],
+                          ),
+                          const SizedBox(height: 8.0), // Espacio abajo
+                        ],
                       ),
-                  ],
-                ),
                 Expanded(
                   child: _isInitialLoading
                       ? CustomLoadingIndicator(color: AppColors.primaryBlue)
@@ -496,6 +609,12 @@ class _IndexNotificationsState extends State<IndexNotifications> {
                                   isVerified: isVerified,
                                   isRead: datum.attributes.isRead,
                                   receiverUser: datum.relationships.receiverUser?.username,
+                                  createdAt: datum.attributes.createdAt,
+                                  onDeleteTap: () {
+                                    if (widget.type == null) {
+                                      _deleteNotification(datum.id);
+                                    }
+                                  },
                                   onPressed: () {
                                     if (datum.attributes.isRead == false &&  widget.type == null) {
                                       _submitting = true;
@@ -519,7 +638,7 @@ class _IndexNotificationsState extends State<IndexNotifications> {
               ],
             ),
           ),
-          if (showPopup)
+          if (showPopup && widget.type == null)
             Positioned(
               top: 0,
               left: 0,

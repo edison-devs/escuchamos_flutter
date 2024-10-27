@@ -148,7 +148,7 @@ class _NavigatorNotificationsState extends State<NavigatorNotifications> {
               tabs: [
                 const Tab(
                   child: Text(
-                    'Notificaciones',
+                    'Tú',
                     style: TextStyle(
                       fontSize: 13.0,
                     ),
@@ -186,7 +186,7 @@ class _NavigatorNotificationsState extends State<NavigatorNotifications> {
                 children: [
                   IndexNotifications(),
                   IndexNotifications(type: 'notification_escuchamos'),
-                  if (isVerified) IndexNotifications(type: 'report'),
+                  if (isVerified) IndexNotifications(type: 'report_', reports: true),
                 ],
               )
             : Container(

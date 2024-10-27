@@ -51,6 +51,8 @@ class CupertinoIcons {
     fontFamily: 'CupertinoIcons', fontPackage: 'cupertino_icons');
   static const IconData check_mark_circled_solid = IconData(0xf3ff,
     fontFamily: 'CupertinoIcons', fontPackage: 'CupertinoIcons');
+  static const IconData check_mark_circled = IconData(0xf3fe,
+      fontFamily: 'CupertinoIcons', fontPackage: 'CupertinoIcons');
 }
 
 class MaterialIcons {
@@ -91,6 +93,8 @@ class MaterialIcons {
   static const IconData calendar = Icons.calendar_today;
   static const IconData search = Icons.search;
   static const IconData report = Icons.report;
+  static const IconData checkCircle = Icons.task_alt;
+  static const IconData gpp_maybe = Icons.gpp_maybe;
 
 
   

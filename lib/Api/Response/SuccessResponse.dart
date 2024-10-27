@@ -12,15 +12,16 @@ class SuccessResponse {
     required this.statusCode,
   });
 
-  factory SuccessResponse.fromServiceResponse(ServiceResponse ServiceResponse) {
+  factory SuccessResponse.fromServiceResponse(ServiceResponse serviceResponse) {
     return SuccessResponse(
-      body: ServiceResponse.body,
-      statusCode: ServiceResponse.statusCode,
+      body: serviceResponse.body,
+      statusCode: serviceResponse.statusCode,
     );
   }
 
-  String get message {
-    return body['message'] as String;
+  dynamic get message {
+    // Verificar si el mensaje es un int o un String y retornarlo
+    return body['message'];
   }
 
   @override
