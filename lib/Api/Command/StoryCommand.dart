@@ -91,6 +91,34 @@ class StoryGroupedCommandShow {
   }
 }
 
+class CountStoryCommand {
+  final CountStoryService _countStoryService;
+
+  CountStoryCommand(this._countStoryService);
+
+  Future<dynamic> execute(int id) async {
+    try {
+      var response = await _countStoryService.countStoryService(id);
+
+      if (response.statusCode == 200) {
+        return SuccessResponse.fromServiceResponse(response);
+      } else if (response.statusCode == 500) {
+        return InternalServerError.fromServiceResponse(response);
+      } else {
+        var content = response.body['validation'] ?? response.body['error'];
+        if (content is String) {
+          return SimpleErrorResponse.fromServiceResponse(response);
+        }
+        return ValidationResponse.fromServiceResponse(response);
+      }
+    } on SocketException {
+      return ApiError();
+    } on FlutterError catch (flutterError) {
+      throw Exception(
+          'Error en la aplicación Flutter: ${flutterError.message}');
+    }
+  }
+}
 
 class StoryViewCommandPost {
   final StoryViewPost _storyViewService;
@@ -98,10 +126,10 @@ class StoryViewCommandPost {
   StoryViewCommandPost(this._storyViewService);
 
   Future<dynamic> execute(
-    int storyId
+    List<int> storyIds
   ) async {
     try {
-      var response = await _storyViewService.postStoryView(storyId);
+      var response = await _storyViewService.postStoryView(storyIds);
 
       if (response.statusCode == 201) {
         return SuccessResponse.fromServiceResponse(response);

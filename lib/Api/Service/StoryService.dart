@@ -91,14 +91,41 @@ class StoryGroupedShow {
   }
 }
 
+class CountStoryService {
+  Future<ServiceResponse> countStoryService(int id) async {
+    final url = Uri.parse('${ApiUrl.baseUrl}story-view/count/');
+    final token = await _storage.read(key: 'token') ?? '';
+
+    final body = jsonEncode({
+      'story_id': id,
+    });
+
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Token $token',
+    };
+
+    final response = await http.post(
+      url,
+      headers: headers,
+      body: body,
+    );
+
+    return ServiceResponse.fromJsonString(
+      utf8.decode(response.bodyBytes),
+      response.statusCode,
+    );
+  }
+}
+
 class StoryViewPost {
   Future<ServiceResponse> postStoryView(
-      int storyId) async {
+      List<int> storyIds) async {
     final url = Uri.parse('${ApiUrl.baseUrl}story-view/');
     final token = await _storage.read(key: 'token') ?? '';
 
     final body = jsonEncode({
-      'story_id': storyId,
+      'story_ids': storyIds,
     });
 
     final headers = {

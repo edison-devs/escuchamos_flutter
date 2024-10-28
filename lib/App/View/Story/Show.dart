@@ -34,6 +34,9 @@ class _ShowStoryState extends State<ShowStory> {
   bool _isPaused = false; // Estado de pausa del temporizador
   int _id = 0;
   int? _userId;
+  int count = 0;
+  List<int> _storyIdsList = []; 
+  bool _isVerified = false; // Estado de pausa del temporizador
 
   ValueNotifier<int> currentStoryId = ValueNotifier<int>(0);
 
@@ -46,6 +49,9 @@ class _ShowStoryState extends State<ShowStory> {
 
   @override
   void dispose() {
+    if (mounted) {
+      _postStoryView(); // Llama a la función para registrar la vista de la historia
+    }
     _timer?.cancel(); // Cancelar el temporizador cuando se destruya el widget
     currentStoryId.dispose(); // Limpiar el ValueNotifier
     super.dispose();
@@ -71,6 +77,8 @@ class _ShowStoryState extends State<ShowStory> {
                       _username = _story?.data.user.username;
                       _profilePhotoUrl = _story?.data.user.profilePhotoUrl;
                       _stories = _story?.data.stories ?? [];
+                      _isVerified = _story?.data.user.groupId?.contains(1) == true ||
+                      _story?.data.user.groupId?.contains(2) == true;
                       
                       // Inicializar lista de progreso
                       _progressList = List<double>.filled(_stories.length, 0.0); 
@@ -115,7 +123,7 @@ class _ShowStoryState extends State<ShowStory> {
 
   Future<void> _postStoryView() async {
     try {
-      var response = await StoryViewCommandPost(StoryViewPost()).execute(currentStoryId.value);
+      var response = await StoryViewCommandPost(StoryViewPost()).execute(_storyIdsList);
       if (response is SuccessResponse) {
         print('Solicitud exitosa $response');
       } else if (response == 1) {
@@ -182,6 +190,39 @@ class _ShowStoryState extends State<ShowStory> {
       );
     }
   }
+
+  Future<void> _countStory() async {
+    final countStoryCommand = CountStoryCommand(CountStoryService());
+    try {
+      final response = await countStoryCommand.execute(currentStoryId.value);
+      if (mounted) {
+        if (response is SuccessResponse) {
+          setState(() {
+            count = response.message;
+          });
+        } else {
+          await showDialog(
+            context: context,
+            builder: (context) => AutoClosePopupFail(
+              child: const FailAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print(e);
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Error de Flutter',
+            message: 'Espera un poco, pronto lo solucionaremos.',
+          ),
+        );
+      }
+    }
+  }
   
   void _resetTimer() {
     _startTimer(); // Reiniciar el temporizador
@@ -194,9 +235,13 @@ class _ShowStoryState extends State<ShowStory> {
     // Actualizar el ID de la historia actual
     currentStoryId.value = _stories[_currentStoryIndex].id;
 
-     // Solo llamar a _postStoryView si la historia no ha sido leída
-    if (!_stories[_currentStoryIndex].isRead) {
-      _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+    // Agregar el ID a la lista solo si no ha sido leído
+    if (!_stories[_currentStoryIndex].isRead && currentStoryId.value != 0 && !_storyIdsList.contains(currentStoryId.value)) {
+      _storyIdsList.add(currentStoryId.value);
+    }
+
+    if (currentStoryId.value != 0) {
+        _countStory();  // Asegúrate de que esta función esté correctamente definida como `async`
     }
 
     _timer = Timer.periodic(Duration(milliseconds: 50), (timer) {
@@ -214,8 +259,12 @@ class _ShowStoryState extends State<ShowStory> {
             // Actualizar el ID de la historia actual
             currentStoryId.value = _stories[_currentStoryIndex].id;
 
-            if (!_stories[_currentStoryIndex].isRead) {
-              _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+            if (!_stories[_currentStoryIndex].isRead && currentStoryId.value != 0 && !_storyIdsList.contains(currentStoryId.value)) {
+              _storyIdsList.add(currentStoryId.value);
+            }
+
+            if (currentStoryId.value != 0) {
+              _countStory();  // Asegúrate de que esta función esté correctamente definida como `async`
             }
           } else {
             _timer?.cancel(); // Cancelar el temporizador
@@ -237,10 +286,10 @@ class _ShowStoryState extends State<ShowStory> {
       // Actualizar el ID de la historia actual
       currentStoryId.value = _stories[_currentStoryIndex].id;
 
-      // Solo registrar visualización de la nueva historia si no ha sido leída
-      if (!_stories[_currentStoryIndex].isRead) {
-        _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+      if (!_stories[_currentStoryIndex].isRead && currentStoryId.value != 0 && !_storyIdsList.contains(currentStoryId.value)) {
+        _storyIdsList.add(currentStoryId.value);
       }
+      
       _resetTimer(); // Reiniciar el temporizador al navegar a la siguiente historia
     } else {
       Navigator.of(context).pop(); // Cerrar la vista si no hay más historias
@@ -258,10 +307,10 @@ class _ShowStoryState extends State<ShowStory> {
       // Actualizar el ID de la historia actual
       currentStoryId.value = _stories[_currentStoryIndex].id;
 
-      // Solo registrar visualización de la nueva historia si no ha sido leída
-      if (!_stories[_currentStoryIndex].isRead) {
-        _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+      if (!_stories[_currentStoryIndex].isRead && currentStoryId.value != 0 && !_storyIdsList.contains(currentStoryId.value)) {
+        _storyIdsList.add(currentStoryId.value);
       }
+
       _resetTimer(); // Reiniciar el temporizador al navegar a la historia anterior
     }
   }
@@ -350,7 +399,9 @@ class _ShowStoryState extends State<ShowStory> {
                       showOptionsIcon: _id == _userId,
                       onIconTap: () {
                         _showOptionsModal(context);
-                      }
+                      },
+                      showViews: count.toString(),
+                      isVerified: _isVerified,
                     ),
                   ),
                   Positioned(

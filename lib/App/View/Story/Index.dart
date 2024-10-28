@@ -34,6 +34,7 @@ class _IndexStoryState extends State<IndexStory> {
   Timer? _timer; // Para el temporizador
   List<double> _progressList = [];
   bool _isPaused = false; // Estado de pausa del temporizador
+  List<int> _storyIdsList = [];
 
   ValueNotifier<int> currentStoryId = ValueNotifier<int>(0);
 
@@ -47,10 +48,14 @@ class _IndexStoryState extends State<IndexStory> {
     page = widget.page;
     super.initState();
     fetchStories(); // Carga las historias inicialmente
+
   }
 
   @override
   void dispose() {
+    if (mounted) {
+      _postStoryView(); // Llama a la función para registrar la vista de la historia
+    }
     _timer?.cancel(); // Cancelar el temporizador cuando se destruya el widget
     currentStoryId.dispose(); // Limpiar el ValueNotifier
     super.dispose();
@@ -124,7 +129,7 @@ class _IndexStoryState extends State<IndexStory> {
 
   Future<void> _postStoryView() async {
     try {
-      var response = await StoryViewCommandPost(StoryViewPost()).execute(currentStoryId.value);
+      var response = await StoryViewCommandPost(StoryViewPost()).execute(_storyIdsList);
       if (response is SuccessResponse) {
         print('Solicitud exitosa $response');
       } else if (response == 1) {
@@ -180,9 +185,10 @@ class _IndexStoryState extends State<IndexStory> {
     // Llamar a la función para enviar la visualización de la historia
 
     currentStoryId.value = _stories[_currentStoryIndex].id;
-
-    if (!_stories[_currentStoryIndex].isRead) {
-      _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+    
+    // Agregar el ID a la lista solo si no ha sido leído
+    if (!_stories[_currentStoryIndex].isRead && currentStoryId.value != 0 && !_storyIdsList.contains(currentStoryId.value)) {
+    _storyIdsList.add(currentStoryId.value);
     }
 
     _timer = Timer.periodic(Duration(milliseconds: 50), (timer) {
@@ -200,8 +206,8 @@ class _IndexStoryState extends State<IndexStory> {
             // Actualizar el ID de la historia actual
             currentStoryId.value = _stories[_currentStoryIndex].id;
 
-            if (!_stories[_currentStoryIndex].isRead) {
-              _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+            if (!_stories[_currentStoryIndex].isRead && currentStoryId.value != 0 && !_storyIdsList.contains(currentStoryId.value)) {
+              _storyIdsList.add(currentStoryId.value);
             }
           } else {
             _timer?.cancel(); // Cancelar el temporizador
@@ -223,9 +229,9 @@ class _IndexStoryState extends State<IndexStory> {
        // Actualizar el ID de la historia actual
       currentStoryId.value = _stories[_currentStoryIndex].id;
 
-      // Solo registrar visualización de la nueva historia si no ha sido leída
-      if (!_stories[_currentStoryIndex].isRead) {
-        _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+      // Solo registrar visualización de la nueva historia si no ha sido leída y no está ya en la lista
+      if (!_stories[_currentStoryIndex].isRead && currentStoryId.value != 0 && !_storyIdsList.contains(currentStoryId.value)) {
+        _storyIdsList.add(currentStoryId.value);
       }
       _resetTimer();
     } else{
@@ -245,10 +251,10 @@ class _IndexStoryState extends State<IndexStory> {
       // Actualizar el ID de la historia actual
       currentStoryId.value = _stories[_currentStoryIndex].id;
 
-      // Solo registrar visualización de la nueva historia si no ha sido leída
-      if (!_stories[_currentStoryIndex].isRead) {
-        _postStoryView(); // Llamar a la función para enviar la visualización de la historia
+      if (!_stories[_currentStoryIndex].isRead && currentStoryId.value != 0 && !_storyIdsList.contains(currentStoryId.value)) {
+        _storyIdsList.add(currentStoryId.value);
       }
+
       _resetTimer();
 
     } else{
@@ -348,7 +354,8 @@ class _IndexStoryState extends State<IndexStory> {
               imageUrl: _stories[_currentStoryIndex].relationships.file.first.attributes.url, // Asume que hay una imagen
               username: _user?.username ?? '...', // Valor por defecto
               timestamp: _formatTimestamp(_stories[_currentStoryIndex].attributes.createdAt), // Proporciona un valor adecuado o por defecto
-              profileAvatarUrl: _user?.profilePhotoUrl, // Valor por defecto
+              profileAvatarUrl: _user?.profilePhotoUrl, // URL del avatar de perfil
+              isVerified: _user?.groupId?.contains(1) == true || _user?.groupId?.contains(2) == true, // Verificación en línea
             ),
           ),
         ),

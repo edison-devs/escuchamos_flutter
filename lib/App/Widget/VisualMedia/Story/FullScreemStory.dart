@@ -14,6 +14,7 @@ class FullScreenStory extends StatelessWidget {
   final VoidCallback? onIconTap;
   final VoidCallback? onShowTap;
   final String? showViews; // Hora de la historia
+  final bool isVerified; // Nueva variable para mostrar o no los tres puntos
 
   const FullScreenStory({
     Key? key,
@@ -25,6 +26,7 @@ class FullScreenStory extends StatelessWidget {
     this.onIconTap,
     this.onShowTap,
     this.showViews = '0',
+    this.isVerified = false
   }) : super(key: key);
 
   
@@ -120,13 +122,24 @@ class FullScreenStory extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            username,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: AppFond.label,
-                            ),
+                          Row(
+                            children: [
+                              Text(
+                                username,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: AppFond.label,
+                                ),
+                              ),
+                              const SizedBox(width: 4), // Espacio entre el nombre y el ícono de verificación
+                              if (isVerified) // Condición para mostrar el ícono de verificación
+                                const Icon(
+                                  CupertinoIcons.checkmark_seal_fill,
+                                  size: AppFond.iconVerified,
+                                  color: AppColors.primaryBlue, // Cambia el color según prefieras
+                                ),
+                            ],
                           ),
                           Text(
                             timestamp,

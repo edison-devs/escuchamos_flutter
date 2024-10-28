@@ -7,7 +7,6 @@ import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
-import 'package:escuchamos_flutter/App/Widget/VisualMedia/FilePreview.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
@@ -47,6 +46,7 @@ class _HomeState extends State<Home> {
   bool _initialLoading = true;
   int page = 1;
   bool submitting = false; // Variable para el checkbox
+  bool _isVerified = false; // Variable para el checkbox
 
   final filters = {
     'pag': '10',
@@ -101,6 +101,8 @@ class _HomeState extends State<Home> {
             _user = response;
             _username = _user!.data.attributes.username;
             _profilePhotoUrl = _getFileUrlByType('profile');
+            _isVerified = _story?.data.user.groupId?.contains(1) == true ||
+            _story?.data.user.groupId?.contains(2) == true; 
           });
 
         } else {
@@ -153,6 +155,7 @@ class _HomeState extends State<Home> {
             _story = response; // Establecer _post aquí
             _isGradientBorder = _story?.data.allRead;
           });
+          print(_isGradientBorder);
         } else if (response is SimpleErrorResponse){
           setState(() {
             _showAddIcon = true;
@@ -315,6 +318,7 @@ class _HomeState extends State<Home> {
           onCancel: () {
             Navigator.pop(context); // Cierra el modal
           },
+          isVerified: _isVerified,
         ),
       ),
     );
@@ -430,17 +434,16 @@ class _HomeState extends State<Home> {
                           },
                         );
                       },
-                      onStoryTap: () {
+                      onStoryTap: () async{
                         int userId = _id;
                         Navigator.pushNamed(
                           context,
                           'show-story',
                           arguments: {
                             'userId': userId,
-                          }).then((_) {
-                            _callStory();
-                          },
-                        );
+                          }); 
+                          await Future.delayed(Duration(seconds: 2));          
+                          _callStory(); 
                       },
                     );
                   }
@@ -463,16 +466,17 @@ class _HomeState extends State<Home> {
                     profilePhotoUser: story.user.profilePhotoUrl, 
                     username: story.user.username,
                     isGradientBorder: story.allRead,
-                    onStoryTap: () {
-                      Navigator.pushNamed(
+                    onStoryTap: () async {
+                      await Navigator.pushNamed(
                         context,
                         'index-stories',
                         arguments: {
                           'page': index,
-                        }).then((_) {
-                          reloadView();
                         },
                       );
+                      await Future.delayed(Duration(milliseconds: 500));
+                      
+                      reloadView(); 
                     },
                   );
                 },

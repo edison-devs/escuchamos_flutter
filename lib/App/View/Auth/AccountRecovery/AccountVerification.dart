@@ -152,8 +152,8 @@ class _RecoverAccountVerificationState
             ),
             Text(
               widget.email,
-              style:
-                  const TextStyle(fontSize: AppFond.text, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: AppFond.text, fontWeight: FontWeight.bold),
+              textScaleFactor: 1.0
             ),
             const SizedBox(height: 16.0),
             SecureInput(

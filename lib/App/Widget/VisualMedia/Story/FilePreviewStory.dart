@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Label.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
@@ -11,6 +12,7 @@ class FilePreviewStory extends StatefulWidget {
   final String? profileAvatarUrl;
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
+  final bool isVerified;
 
   const FilePreviewStory({
     Key? key,
@@ -19,6 +21,7 @@ class FilePreviewStory extends StatefulWidget {
     this.profileAvatarUrl,
     required this.onConfirm,
     required this.onCancel,
+    this.isVerified = false,
   }) : super(key: key);
 
   @override
@@ -135,13 +138,24 @@ class _FilePreviewStoryState extends State<FilePreviewStory> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          widget.username,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: AppFond.label,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              widget.username,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: AppFond.label,
+                              ),
+                            ),
+                            const SizedBox(width: 4), // Espacio entre el nombre y el ícono de verificación
+                            if (widget.isVerified) // Condición para mostrar el ícono de verificación
+                              const Icon(
+                                CupertinoIcons.checkmark_seal_fill,
+                                size: AppFond.iconVerified,
+                                color: AppColors.primaryBlue, // Cambia el color según prefieras
+                              ),
+                          ],
                         ),
                       ],
                     ),
