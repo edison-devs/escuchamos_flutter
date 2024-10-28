@@ -1,4 +1,5 @@
 //Flutter native support
+import 'package:escuchamos_flutter/Api/Model/StoryViewModels.dart';
 import 'package:flutter/material.dart';
 //Api support
 import 'dart:io';
@@ -112,6 +113,32 @@ class CountStoryCommand {
         return ValidationResponse.fromServiceResponse(response);
       }
     } on SocketException {
+      return ApiError();
+    } on FlutterError catch (flutterError) {
+      throw Exception(
+          'Error en la aplicación Flutter: ${flutterError.message}');
+    }
+  }
+}
+
+
+class StoryViewCommandIndex {
+  final StoryViewIndex _storyViewData;
+  final Map<String, String?>? filters;
+
+  StoryViewCommandIndex(this._storyViewData, [this.filters]);
+
+  Future<dynamic> execute() async {
+    try {
+      var response =
+          await _storyViewData.fetchData(filters ?? {}); 
+
+      if (response.statusCode == 200) {
+        return StoryViewsModel.fromJson(response.body);
+      } else {
+        return InternalServerError.fromServiceResponse(response);
+      }
+    } on SocketException catch (e) {
       return ApiError();
     } on FlutterError catch (flutterError) {
       throw Exception(

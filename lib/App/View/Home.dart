@@ -442,7 +442,7 @@ class _HomeState extends State<Home> {
                           arguments: {
                             'userId': userId,
                           }); 
-                          await Future.delayed(Duration(seconds: 2));          
+                          await Future.delayed(Duration(seconds: 4));          
                           _callStory(); 
                       },
                     );
@@ -475,7 +475,6 @@ class _HomeState extends State<Home> {
                         },
                       );
                       await Future.delayed(Duration(milliseconds: 500));
-                      
                       reloadView(); 
                     },
                   );

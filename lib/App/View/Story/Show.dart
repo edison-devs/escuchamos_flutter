@@ -4,8 +4,8 @@ import 'package:escuchamos_flutter/Api/Model/StoryModels.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
+import 'package:escuchamos_flutter/App/View/Story/ViewUserStory.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
-import 'package:escuchamos_flutter/App/Widget/Dialog/ShowConfirmationDialog.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Story/FullScreemStory.dart';
@@ -160,8 +160,11 @@ class _ShowStoryState extends State<ShowStory> {
           // Si no quedan historias, cierra la vista actual
           Navigator.pop(context);
         } else {
-          // Si aún quedan historias, actualiza el ID de la historia actual
-          currentStoryId.value = _stories[_currentStoryIndex].id;
+          // Si aún quedan historias, ajustar el índice actual
+          if (_currentStoryIndex >= _stories.length) {
+            _currentStoryIndex = _stories.length - 1; // Ajustar a la última historia
+          }
+          currentStoryId.value = _stories[_currentStoryIndex].id; // Actualiza el ID de la historia actual
         }
         
         // await showDialog(
@@ -367,6 +370,21 @@ class _ShowStoryState extends State<ShowStory> {
     });
   }
 
+  void _showViewsModal(BuildContext context, String? storyId) {
+    _pauseTimer();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return ViewUserStory(storyId: storyId); // Pasa el storyId aquí
+      },
+    ).then((_) {
+      _resumeTimer();
+    });
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -402,6 +420,9 @@ class _ShowStoryState extends State<ShowStory> {
                       },
                       showViews: count.toString(),
                       isVerified: _isVerified,
+                      onShowTap: () {
+                        _showViewsModal(context, currentStoryId.value.toString());
+                      },
                     ),
                   ),
                   Positioned(

@@ -13,6 +13,7 @@ class FullScreenStory extends StatelessWidget {
   final bool showOptionsIcon; // Nueva variable para mostrar o no los tres puntos
   final VoidCallback? onIconTap;
   final VoidCallback? onShowTap;
+  final VoidCallback? onProfileTap;
   final String? showViews; // Hora de la historia
   final bool isVerified; // Nueva variable para mostrar o no los tres puntos
 
@@ -25,6 +26,7 @@ class FullScreenStory extends StatelessWidget {
     this.showOptionsIcon = false, // Valor por defecto en false
     this.onIconTap,
     this.onShowTap,
+    this.onProfileTap,
     this.showViews = '0',
     this.isVerified = false
   }) : super(key: key);
@@ -115,7 +117,7 @@ class FullScreenStory extends StatelessWidget {
                             ? NetworkImage(profileAvatarUrl!)
                             : null,
                         onPressed: () {
-                          print("Avatar de $username tocado");
+                          onProfileTap!();
                         },
                       ),
                       const SizedBox(width: 8.0),

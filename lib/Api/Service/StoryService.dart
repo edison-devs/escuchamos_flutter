@@ -118,6 +118,40 @@ class CountStoryService {
   }
 }
 
+
+class StoryViewIndex {
+  Future<ServiceResponse> fetchData(Map<String, String?> filters) async {
+
+    var uri = Uri.parse('${ApiUrl.baseUrl}story-view/');
+    final token = await _storage.read(key: 'token') ?? '';
+
+    if (filters.isNotEmpty) {
+      final queryString = filters.entries
+          .where((entry) => entry.value != null && entry.value!.isNotEmpty)
+          .map((entry) => '${entry.key}=${entry.value}')
+          .join('&');
+
+      if (queryString.isNotEmpty) {
+        uri = uri.replace(query: queryString);
+      }
+    }
+
+    // Define los encabezados
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Token $token',
+    };
+
+    // Realiza la solicitud con encabezados
+    var response = await http.get(uri, headers: headers);
+
+    return ServiceResponse.fromJsonString(
+      utf8.decode(response.bodyBytes),
+      response.statusCode,
+    );
+  }
+}
+
 class StoryViewPost {
   Future<ServiceResponse> postStoryView(
       List<int> storyIds) async {
