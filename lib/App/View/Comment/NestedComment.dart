@@ -27,8 +27,14 @@ FlutterSecureStorage _storage = FlutterSecureStorage();
 
 class NestedComments extends StatefulWidget {
   final int commentId;
+  final int? highlightId;
+  final String? message;
 
-  NestedComments({required this.commentId});
+  NestedComments({
+    required this.commentId, 
+    this.highlightId,
+    this.message,
+  });
 
   @override
   _NestedCommentsState createState() => _NestedCommentsState();
@@ -77,11 +83,9 @@ class _NestedCommentsState extends State<NestedComments> {
   @override
   void initState() {
     super.initState();
-    commentId_ = widget.commentId; // Mueve esto arriba del _getData
+    commentId_ = widget.commentId;
 
-    // Llama a _getData y espera a que complete
     _getData().then((_) {
-      // Una vez que _getData complete, llama a _callComment y _callUser
       _callComment();
       _callUser();
     });
@@ -95,7 +99,6 @@ class _NestedCommentsState extends State<NestedComments> {
 
   Future<void> _callUser() async {
     final userCommand = UserCommandShow(UserShow(), _id);
-    print(_id);
 
     try {
       final response = await userCommand.execute();
@@ -164,6 +167,9 @@ class _NestedCommentsState extends State<NestedComments> {
               message: response.message,
             ),
           );
+          if (widget.message != null) {
+            Navigator.pop(context);
+          }
         }
       }
     } catch (e) {
@@ -442,13 +448,12 @@ class _NestedCommentsState extends State<NestedComments> {
   @override
   Widget build(BuildContext context) {
     bool isUserVerified(List<int>? groupId) {
-      // Verifica si la lista de groupId no es nula y contiene 1 o 2
       if (groupId != null) {
         return groupId.contains(1) || groupId.contains(2);
       }
-      // Si groupId es nulo o no contiene 1 ni 2, el usuario no está verificado
       return false;
     }
+
     return Scaffold(
       backgroundColor: AppColors.whiteapp,
       appBar: AppBar(
@@ -461,7 +466,7 @@ class _NestedCommentsState extends State<NestedComments> {
             fontWeight: FontWeight.w800,
             color: AppColors.black,
           ),
-          textScaleFactor: 1.0
+          textScaleFactor: 1.0,
         ),
       ),
       body: _comment == null
@@ -470,64 +475,108 @@ class _NestedCommentsState extends State<NestedComments> {
           : CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CommentWidget(
-                          reaction: reactionStates[0],
-                          onLikeTap: () => _commentReaction(0, _comment!.data.id),
-                          usernameUser: _usernameUser ?? '...',
-                          profilePhotoUser: _profilePhotoUrl ?? '',
-                          onProfileTap: () {
-                            int userId = _comment!.data.relationships.user.id;
-                            Navigator.pushNamed(context, 'profile',
-                              arguments: {'showShares': false, 'userId': userId},);
-                          },                         
-                          onNumberLikeTap: () {
-                            int objectId = _comment!.data.id;
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Visibility(
+                        visible: widget.message != null && widget.message!.isNotEmpty,
+                        child: GestureDetector(
+                          onTap: () {
                             Navigator.pushNamed(
                               context,
-                              'index-reactions',
+                              'show-post',
                               arguments: {
-                                'objectId': objectId,
-                                'model': 'comment',
-                                'appBar': 'Reacciones'
+                                'id': _comment!.data.attributes.postId,
                               },
                             );
                           },
-                          body: _body,
-                          mediaUrl: _mediaUrl,
-                          createdAt: _comment!.data.attributes.createdAt,
-                          reactionsCount: _reactionsCount.toString(),
-                          repliesCount: _repliesCount.toString(),
-                          authorId: _comment!.data.relationships.user.id,
-                          currentUserId: _id,
-                          onEditTap: () {
-                            updateCommentPopup(context, body: _body, mediaUrl: _mediaUrl, comentarioId: _comment!.data.id);
-                          },
-                          onDeleteTap: () {
-                            _deleteComment(_comment!.data.id, context);
-                          },
-                          onReportTap: () {
-                            int commentId = _comment!.data.id;
-                            _showReportDialog(commentId, context);
-                          },
-                          isHidden: true,
-                          isVerified: isUserVerified(_comment!.data.relationships.user.groupId),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '${widget.message}: ', 
+                                    style: const TextStyle(
+                                      fontSize: AppFond.label,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.black,
+                                    ),
+                                  ),
+                                  const TextSpan(
+                                    text: 'Presiona para ir a la ',
+                                    style: TextStyle(
+                                      fontSize: AppFond.label,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.black,
+                                    ),
+                                  ),
+                                  const TextSpan(
+                                    text: 'publicación',
+                                    style: TextStyle(
+                                      fontSize: AppFond.label,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primaryBlue,
+                                    ),
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
-                        
-                      ],
-                    ),
+                      ),
+                      CommentWidget(
+                        reaction: reactionStates[0],
+                        onLikeTap: () => _commentReaction(0, _comment!.data.id),
+                        usernameUser: _usernameUser ?? '...',
+                        profilePhotoUser: _profilePhotoUrl ?? '',
+                        onProfileTap: () {
+                          int userId = _comment!.data.relationships.user.id;
+                          Navigator.pushNamed(context, 'profile',
+                            arguments: {'showShares': false, 'userId': userId},);
+                        },
+                        onNumberLikeTap: () {
+                          int objectId = _comment!.data.id;
+                          Navigator.pushNamed(
+                            context,
+                            'index-reactions',
+                            arguments: {
+                              'objectId': objectId,
+                              'model': 'comment',
+                              'appBar': 'Reacciones'
+                            },
+                          );
+                        },
+                        body: _body,
+                        mediaUrl: _mediaUrl,
+                        createdAt: _comment!.data.attributes.createdAt,
+                        reactionsCount: _reactionsCount.toString(),
+                        repliesCount: _repliesCount.toString(),
+                        authorId: _comment!.data.relationships.user.id,
+                        currentUserId: _id,
+                        onEditTap: () {
+                          updateCommentPopup(context, body: _body, mediaUrl: _mediaUrl, comentarioId: _comment!.data.id);
+                        },
+                        onDeleteTap: () {
+                          _deleteComment(_comment!.data.id, context);
+                        },
+                        onReportTap: () {
+                          int commentId = _comment!.data.id;
+                          _showReportDialog(commentId, context);
+                        },
+                        isHidden: true,
+                        isVerified: isUserVerified(_comment!.data.relationships.user.groupId),
+                      ),
+                    ],
                   ),
-                  SliverFillRemaining(
+                ),
+                SliverFillRemaining(
                   child: Padding(
-                    padding:
-                        const EdgeInsets.only(left: 18.0),
+                    padding: const EdgeInsets.only(left: 18.0),
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: FractionallySizedBox(
-                        widthFactor:
-                            0.9,
+                        widthFactor: 0.9,
                         child: IndexComment(
                           commentId: widget.commentId,
                           postId: postId,

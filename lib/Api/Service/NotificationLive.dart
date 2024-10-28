@@ -11,7 +11,7 @@ final _storage = FlutterSecureStorage();
 
 class NotificationService {
   Future<void> fetchNotifications() async {
-    var id = await _storage.read(key: 'user') ?? '0';
+    var id = await _storage.read(key: 'user');
     var uri = Uri.parse('${ApiUrl.baseUrl}notifications/$id/');
 
     while (true) {
@@ -24,10 +24,9 @@ class NotificationService {
             }
             _processData(jsonDecode(data.replaceAll("'", '"')));
           }).onDone(() {
-            // Intentar reconectar si la transmisión se cierra
             Future.delayed(Duration(seconds: 1), fetchNotifications);
           });
-          break; // Exit the loop if connection is successful
+          break;
         } else {
           print('Response error: ${response.statusCode}');
         }

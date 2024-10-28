@@ -18,9 +18,9 @@ import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/UserService.dart';
 import 'package:escuchamos_flutter/Api/Model/UserModels.dart' as user_model;
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/CustomRefreshIndicator.dart';
+import 'package:http/http.dart';
 
 final FlutterSecureStorage _storage = FlutterSecureStorage();
-int notificationId_ = 0;
 
 class IndexNotifications extends StatefulWidget {
   int page = 1;
@@ -186,22 +186,11 @@ class _IndexNotificationsState extends State<IndexNotifications> {
 
   Future<void> _youSaw(String model, int objectId, int id) async {
     final youSawCommand = YouSawCommand(YouSawService());
-
-    setState(() {
-      _submitting = true;
-    });
-
     try {
       final response = await youSawCommand.execute(model, objectId, id);
       if (mounted) {
         if (response is SuccessResponse) {
-          setState(() {
-            notificationId_ = id;
-          });
-
-          await _callNotification();
         } else {
-          print('este');
           notifications.removeWhere((notification) => notification.id == id);
           // await showDialog(
           //   context: context,
@@ -397,69 +386,72 @@ class _IndexNotificationsState extends State<IndexNotifications> {
     }
   }
 
-  Future<void> _callNotification() async {
-    try {
-      final postCommand =
-          NotificationCommandShow(NotificationShow(), notificationId_);
-      final response = await postCommand.execute();
+Future<bool> _callNotification(int notificationId_) async {
+  bool response = false;
+  try {
+    final postCommand = NotificationCommandShow(NotificationShow(), notificationId_);
+    final notificationResponse = await postCommand.execute();
 
-      if (mounted) {
-        if (response is NotificationModel) {
-          if (notificationId_ != 0) {
-            setState(() {
-              _notification = response;
-              int notificationIndex = notifications.indexWhere(
-                  (notification) => notification.id == notificationId_);
-              if (notificationIndex >= 0 && notificationIndex < notifications.length) {
-                if (_notification?.data.attributes.isRead != null) {
-                  notifications[notificationIndex].attributes.isRead =
-                      _notification!.data.attributes.isRead;
-                }
-
-                if (_notification?.data.relationships.user?.groupId != null &&
-                  notifications[notificationIndex].relationships.user?.groupId != null &&
-                    _notification!.data.relationships.user!.groupId!.isNotEmpty) {
-                  notifications[notificationIndex].relationships.user!.groupId![0] =
-                      _notification!.data.relationships.user!.groupId![0];
-                }
-
-                if (_notification?.data.relationships.user?.profilePhotoUrl != null) {
-                  notifications[notificationIndex].relationships.user?.profilePhotoUrl =
-                      _notification!.data.relationships.user!.profilePhotoUrl;
-                }
-
-                if (_notification?.data.relationships.user?.username != null) {
-                  notifications[notificationIndex].relationships.user?.username =
-                      _notification!.data.relationships.user!.username;
-                }
-              }
-            });
-          }
-        } else {
+    if (mounted) {
+      if (notificationResponse is NotificationModel) {
+        if (notificationId_ != 0) {
           setState(() {
-            notifications.removeWhere(
+            _notification = notificationResponse;
+            int notificationIndex = notifications.indexWhere(
                 (notification) => notification.id == notificationId_);
+            if (notificationIndex >= 0 && notificationIndex < notifications.length) {
+              if (_notification?.data.attributes.isRead != null) {
+                notifications[notificationIndex].attributes.isRead =
+                    _notification!.data.attributes.isRead;
+              }
+
+              if (_notification?.data.relationships.user?.groupId != null &&
+                  notifications[notificationIndex].relationships.user?.groupId != null &&
+                  _notification!.data.relationships.user!.groupId!.isNotEmpty) {
+                notifications[notificationIndex].relationships.user!.groupId![0] =
+                    _notification!.data.relationships.user!.groupId![0];
+              }
+
+              if (_notification?.data.relationships.user?.profilePhotoUrl != null) {
+                notifications[notificationIndex].relationships.user?.profilePhotoUrl =
+                    _notification!.data.relationships.user!.profilePhotoUrl;
+              }
+
+              if (_notification?.data.relationships.user?.username != null) {
+                notifications[notificationIndex].relationships.user?.username =
+                    _notification!.data.relationships.user!.username;
+              }
+            }
           });
         }
-      }
-    } catch (e) {
-      if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => PopupWindow(
-            title: 'Error de Flutter',
-            message: e.toString(),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
+        response = true;
+      } else {
         setState(() {
-          notificationId_ = 0;
+          notifications.removeWhere(
+              (notification) => notification.id == notificationId_);
         });
+        response = false;
       }
     }
+  } catch (e) {
+    if (mounted) {
+      showDialog(
+        context: context,
+        builder: (context) => PopupWindow(
+          title: 'Error de Flutter',
+          message: e.toString(),
+        ),
+      );
+    }
+  } finally {
+    if (mounted) {
+      setState(() {
+        notificationId_ = 0;
+      });
+    }
+    return response;
   }
+}
 
 Future<void> _deleteNotification(int id) async {
     try {
@@ -495,6 +487,98 @@ Future<void> _deleteNotification(int id) async {
       );
     }
   }
+
+Future<void> redirect(BuildContext context, datum) async {
+    switch (datum.attributes.type) {
+      case 'reaction_comment':
+        final int commentId = datum.relationships.reaction!.attributes.objectId;
+
+        Navigator.pushNamed(
+          context,
+          'nested-comments',
+          arguments: {
+            'commentId': commentId,
+            'message': 'Reacción a tu comentario',
+          },
+        );
+        break;
+
+      case 'reaction_post':
+        Navigator.pushNamed(
+          context,
+          'show-post',
+          arguments: {
+            'id': datum.relationships.reaction!.attributes.objectId,
+          },
+        );
+        break;
+
+      case 'follower':
+        final result = await Navigator.pushNamed(
+          context,
+          'navigator-follow',
+          arguments: {
+            'userId': datum.attributes.receiverUserId,
+            'initialTab': 'follower',
+            'highlightId': datum.attributes.objectId,
+          },
+        );
+        break;
+
+      case 'comment_post':
+        
+        break;
+
+      case 'comment_reply':
+        // Acción para 'comment_reply'
+        break;
+
+      case 'blocked_comment':
+        // Acción para 'blocked_comment'
+        break;
+
+      case 'report_comment':
+        // Acción para 'report_comment'
+        break;
+
+      case 'repost':
+        // Acción para 'repost'
+        break;
+
+      case 'notification_escuchamos':
+        // Acción para 'notification_escuchamos'
+        break;
+
+      case 'blocked_post':
+        // Acción para 'blocked_post'
+        break;
+
+      case 'report_post':
+        // Acción para 'report_post'
+        break;
+
+      case 'share':
+        // Acción para 'share'
+        break;
+
+      case 'blocked_comment_report':
+        // Acción para 'blocked_comment_report'
+        break;
+
+      case 'resolved_comment':
+        // Acción para 'resolved_comment'
+        break;
+
+      case 'resolved_post':
+        // Acción para 'resolved_post'
+        break;
+
+      default:
+          print('𓃡, guau guau');
+        break;
+    }
+  }
+
 
   @override
   void dispose() {
@@ -623,19 +707,23 @@ Future<void> _deleteNotification(int id) async {
                                     _deleteNotification(datum.id);
                                   }
                                 },
-                                onPressed: () {
-                                  if (datum.attributes.isRead == false &&  widget.type == null) {
+                                onPressed: () async {
+
+                                  if (datum.attributes.isRead == false && widget.type == null) {
                                     _submitting = true;
                                     String model = datum.attributes.modelName;
                                     int objectId = datum.attributes.objectId;
                                     int id = datum.id;
                                     _youSaw(model, objectId, id);
-                                  }else if (widget.type != null) {
-                                    setState(() {
-                                      notificationId_ = datum.id;
-                                    });
-                                    _callNotification();
                                   }
+
+                                  bool paste = await _callNotification(datum.id);
+
+                                  if (paste == true) {
+                                    await redirect(context, datum);
+                                  }
+
+                                  await _callNotification(datum.id);
                                 },
                               );
                             },

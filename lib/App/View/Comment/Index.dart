@@ -35,8 +35,13 @@ bool? likeState;
 class IndexComment extends StatefulWidget {
   final int? postId;
   final int? commentId;
+  final int? highlightId;
 
-  IndexComment({this.postId, this.commentId});
+  IndexComment({
+    this.postId,
+    this.commentId,
+    this.highlightId,
+    });
 
   @override
   _IndexCommentState createState() => _IndexCommentState();
@@ -74,7 +79,8 @@ class _IndexCommentState extends State<IndexComment> {
     'pag': '10',
     'page': null,
     'post_id': null,
-    'comment_id': null
+    'comment_id': null,
+    'highlight_id':null,
   };
 
   final Map<String, String?> formData = {
@@ -240,6 +246,10 @@ class _IndexCommentState extends State<IndexComment> {
 
     if (widget.commentId != null) {
       filters['comment_id'] = widget.commentId.toString();
+    }
+
+    if (widget.highlightId != null) {
+      filters['highlight_id'] = widget.highlightId.toString();
     }
 
     filters['post_id'] = widget.postId?.toString();
@@ -734,8 +744,12 @@ void updateCommentPopup(
                                       },
                                       onResponseTap: () {
                                         int commentId = comment.id;
-                                        Navigator.pushNamed(context, 'nested-comments', arguments: commentId)
-                                            .then((_) {
+
+                                        Navigator.pushNamed(context, 'nested-comments', arguments: {
+                                          'commentId': commentId
+                                        }
+
+                                        ).then((_) {
                                           commentId_ = commentId;
                                           _callComment();
                                         });

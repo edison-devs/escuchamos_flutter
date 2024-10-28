@@ -39,6 +39,7 @@ import 'package:escuchamos_flutter/App/View/Comment/Index.dart';
 import 'package:escuchamos_flutter/App/View/Comment/NestedComment.dart';
 import 'package:escuchamos_flutter/App/View/Admin/Users/ManageUsersView.dart';
 import 'package:escuchamos_flutter/App/View/Notifications/Index.dart';
+import '';
 
 class AppRoutes {
   static final routes = {
@@ -98,31 +99,14 @@ class AppRoutes {
     //Usuario
     'index-user': (context) => IndexUser(),
 
-    // Pantallas de seguidores y seguidos
-    'search-followers': (context) {
-      final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-      final followedUserId = args['followedUserId'] as int;
-      return SearchFollowers(
-        followedUserId: followedUserId,
-      );
-    },
-
-    'search-followed': (context) {
-      final args =
-          ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-      final followingUserId = args['followingUserId'] as int;
-      return SearchFollowed(
-        followingUserId: followingUserId,
-      );
-    },
-
     'navigator-follow': (context) {
       final args =
           ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       final initialTab = args['initialTab'] as String;
       final userId = args['userId'] as int;
+      final highlightId = args['highlightId'] as int?;
       return NavigatorFollow(
-        initialTab: initialTab, userId: userId,
+        initialTab: initialTab, userId: userId, highlightId: highlightId,
       );
     },
 
@@ -130,30 +114,46 @@ class AppRoutes {
     'index-comments': (context) {
       final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       final postId = args['postId'] as int;
-      return IndexComment(postId: postId);
-    },
-  
-    'nested-comments': (context) {
-        final commentId = ModalRoute.of(context)!.settings.arguments as int;
-        return NestedComments(commentId: commentId);
-    },
-
-    // pantalla de reacciones
-    'index-reactions': (context) {
-      final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-      final model = args['model'] as String;
-      final objectId = args['objectId'] as int;
-      final appBar = args['appBar'] as String;
-      return IndexReactions(
-          model: model, objectId: objectId, appBar: appBar);
+      final highlightId = args['highlight_id'] as int?;
+      return IndexComment(postId: postId, highlightId: highlightId);
     },
 
     'show-post': (context) {
       final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       final id = args['id'] as int;
-      return Show(
-          id: id);
+      return Show(id: id);
     },
+  
+    'nested-comments': (context) {
+      final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+
+        final commentId = args['commentId'] as int;
+        final highlightId = args['highlight_id'] as int?;
+        final message = args['message'] as String?;
+
+        return NestedComments(
+          commentId: commentId,
+          highlightId: highlightId,
+          message: message,
+        );
+    },
+
+  'index-reactions': (context) {
+      final args =
+          ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+      final model = args['model'] as String;
+      final objectId = args['objectId'] as int;
+      final highlightId = args['highlightId'] as int?;
+      final appBar = args['appBar'] as String;
+
+      return IndexReactions(
+        model: model,
+        objectId: objectId,
+        appBar: appBar,
+        highlightId: highlightId,
+      );
+    },
+
 
     'new-post': (context) => NewPost(),
 

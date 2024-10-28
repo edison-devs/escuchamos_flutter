@@ -12,8 +12,9 @@ import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 class NavigatorFollow extends StatefulWidget {
   final String initialTab;
   final int userId;
+  int? highlightId;
 
-  NavigatorFollow({required this.initialTab, required this.userId});
+  NavigatorFollow({required this.initialTab, required this.userId, this.highlightId});
 
   @override
   _NavigatorFollowState createState() => _NavigatorFollowState();
@@ -192,7 +193,7 @@ class _NavigatorFollowState extends State<NavigatorFollow> {
         body: _isUserCalled
           ? TabBarView(
               children: [
-                SearchFollowers(followedUserId: widget.userId),
+                SearchFollowers(followedUserId: widget.userId, highlightId:widget.highlightId),
                 SearchFollowed(followingUserId: widget.userId),
               ],
             )

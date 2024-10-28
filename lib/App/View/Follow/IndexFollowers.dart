@@ -15,8 +15,14 @@ class IndexFollowers extends StatefulWidget {
   int page = 1;
   int followedUserId;
   VoidCallback? onFetchFollowers;
+  int? highlightId;
 
-  IndexFollowers({this.searchFollowing_, this.onFetchFollowers, required this.followedUserId});
+  IndexFollowers({
+    this.searchFollowing_,
+    this.onFetchFollowers,
+    this.highlightId,
+    required this.followedUserId
+      });
 
   @override
   _IndexFollowersState createState() => _IndexFollowersState();
@@ -28,6 +34,7 @@ class _IndexFollowersState extends State<IndexFollowers> {
     'page': null,
     'search_following': null,
     'followed_user_id': null,
+    'highlight_id':null,
   };
 
   List<Datum> follows = [];
@@ -79,6 +86,10 @@ class _IndexFollowersState extends State<IndexFollowers> {
 
     if (widget.searchFollowing_?.isNotEmpty ?? false) {
       filters['search_following'] = widget.searchFollowing_;
+    }
+
+    if(widget.highlightId != null) {
+      filters['highlight_id'] = widget.highlightId.toString();
     }
 
     filters['page'] = widget.page.toString();

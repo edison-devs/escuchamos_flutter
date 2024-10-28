@@ -6,9 +6,10 @@ import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.d
 
 class SearchFollowers extends StatefulWidget {
   int followedUserId;
+    int? highlightId;
 
   SearchFollowers(
-    {required this.followedUserId});
+    {required this.followedUserId, this.highlightId});
 
   @override
   _SearchFollowersState createState() => _SearchFollowersState();
@@ -83,6 +84,7 @@ class _SearchFollowersState extends State<SearchFollowers> {
     return IndexFollowers(
       searchFollowing_: _searchText,
       followedUserId: widget.followedUserId,
+      highlightId: widget.highlightId, 
     );
   }
 

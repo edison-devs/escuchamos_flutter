@@ -9,23 +9,28 @@ import 'package:escuchamos_flutter/Api/Service/ReactionService.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/User/UserListView.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
+import 'package:escuchamos_flutter/App/View/Comment/NestedComment.dart';
 
 class IndexReactions extends StatefulWidget {
   VoidCallback? onFetchReactions;
   int page = 1;
   String model;
   int objectId;
+  int? highlightId;
   String appBar;
 
   IndexReactions({
+    this.highlightId, // Este sigue siendo opcional
     this.onFetchReactions,
     required this.objectId,
     required this.model,
-    required this.appBar});
+    required this.appBar,
+  });
 
   @override
   _IndexReactionsState createState() => _IndexReactionsState();
 }
+
 
 class _IndexReactionsState extends State<IndexReactions> {
   final filters = {
@@ -33,6 +38,7 @@ class _IndexReactionsState extends State<IndexReactions> {
     'page': null,
     'model': null,
     'object_id': null,
+    'highlight_id': null,
   };
 
   List<Datum> reactions = [];
@@ -82,6 +88,10 @@ class _IndexReactionsState extends State<IndexReactions> {
       });
     }
 
+    if(widget.highlightId != null){
+      filters['highlight_id'] = widget.highlightId.toString();
+    }
+
     filters['page'] = widget.page.toString();
     filters['object_id'] = widget.objectId.toString();
     filters['model'] = widget.model.toString();
@@ -107,6 +117,9 @@ class _IndexReactionsState extends State<IndexReactions> {
               message: response.message,
             ),
           );
+          if (widget.highlightId != null) {
+            Navigator.pop(context);
+          }
         }
       }
     } catch (e) {
@@ -140,7 +153,6 @@ class _IndexReactionsState extends State<IndexReactions> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // Aquí agregué la propiedad appBar sin cambiar estilos
         backgroundColor: AppColors.whiteapp,
         centerTitle: true,
         title: Column(
