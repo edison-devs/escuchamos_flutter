@@ -133,7 +133,7 @@ class _SettingsState extends State<Settings> {
     showConfirmationDialog(
       context,
       title: 'Cerrar Sesión',
-      content: '¿Estás seguro de que quieres cerrar sesión? Esta acción no se puede deshacer.',
+      content: '¿Estás seguro de que quieres cerrar sesión?.',
       onConfirmTap: () async {
         await _logout(context); // Llama a la función de cierre de sesión
       },

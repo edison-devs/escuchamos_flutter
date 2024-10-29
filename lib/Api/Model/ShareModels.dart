@@ -1,5 +1,58 @@
 import 'dart:convert';
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///MODELO DE COMPARTIDO PARA SHOW
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+ShareModel shareModelFromJson(String str) => ShareModel.fromJson(json.decode(str));
+
+String shareModelToJson(ShareModel data) => json.encode(data.toJson());
+
+class ShareModel {
+    Data data;
+
+    ShareModel({
+        required this.data,
+    });
+
+    factory ShareModel.fromJson(Map<String, dynamic> json) => ShareModel(
+        data: Data.fromJson(json["data"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "data": data.toJson(),
+    };
+}
+
+
+class Data {
+    int id;
+    DatumAttributes attributes;
+    DatumRelationships relationships;
+
+    Data({
+        required this.id,
+        required this.attributes,
+        required this.relationships,
+    });
+
+    factory Data.fromJson(Map<String, dynamic> json) => Data(
+        id: json["id"],
+        attributes: DatumAttributes.fromJson(json["attributes"]),
+        relationships: DatumRelationships.fromJson(json["relationships"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "attributes": attributes.toJson(),
+        "relationships": relationships.toJson(),
+    };
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///MODELO DE COMPARTIR PARA INDEX
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 SharesModel sharesModelFromJson(String str) => SharesModel.fromJson(json.decode(str));
 
 String sharesModelToJson(SharesModel data) => json.encode(data.toJson());
@@ -71,6 +124,10 @@ class Datum {
         "relationships": relationships.toJson(),
     };
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///CLASES EN COMÚN
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 class DatumAttributes {
     int userId;

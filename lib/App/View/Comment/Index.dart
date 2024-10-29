@@ -717,43 +717,30 @@ void updateCommentPopup(
                             );
                           },
                           child: Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '${widget.message}: ', 
-                                    style: const TextStyle(
-                                      fontSize: AppFond.label,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.black,
+                            padding: const EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0), // Padding a la izquierda, arriba y abajo
+                            child: Align(
+                              alignment: Alignment.centerLeft, // Alinea el texto al borde izquierdo del Padding
+                              child: RichText(
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '${widget.message} ',
+                                      style: const TextStyle(
+                                        fontSize: AppFond.label,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.black,
+                                      ),
                                     ),
-                                  ),
-                                  const TextSpan(
-                                    text: 'Presiona para ver la ',
-                                    style: TextStyle(
-                                      fontSize: AppFond.label,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.black,
+                                    const TextSpan(
+                                      text: 'publicación',
+                                      style: TextStyle(
+                                        fontSize: AppFond.label,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primaryBlue,
+                                      ),
                                     ),
-                                  ),
-                                  const TextSpan(
-                                    text: 'publicación ',
-                                    style: TextStyle(
-                                      fontSize: AppFond.label,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primaryBlue,
-                                    ),
-                                  ),
-                                  const TextSpan(
-                                    text: 'completa.',
-                                    style: TextStyle(
-                                      fontSize: AppFond.label,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primaryBlue,
-                                    ),
-                                  )
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),

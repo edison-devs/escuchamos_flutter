@@ -7,6 +7,7 @@ import 'package:escuchamos_flutter/App/Widget/Dialog/CustomDialog.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Select.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Post/PostUpdatePopup.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Post/RepostListView.dart';
 import 'package:flutter/material.dart';
@@ -439,8 +440,7 @@ class _ShowState extends State<Show> {
         ),
       ),
       body: _post == null
-          ? const LoadingScreen(
-              animationPath: 'assets/animation.json', verticalOffset: -0.3)
+          ? CustomLoadingIndicator(color: AppColors.primaryBlue) // Muestra el indicador de carga
           : CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(

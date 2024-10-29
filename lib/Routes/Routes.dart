@@ -1,10 +1,13 @@
 import 'package:escuchamos_flutter/App/View/Admin/Report/ReportGrouped.dart';
 import 'package:escuchamos_flutter/App/View/Admin/Report/Show/ShowReportComment.dart';
 import 'package:escuchamos_flutter/App/View/Admin/Report/Show/ShowReportPost.dart';
+import 'package:escuchamos_flutter/App/View/Comment/Show.dart';
 import 'package:escuchamos_flutter/App/View/Post/NewPost.dart';
 import 'package:escuchamos_flutter/App/View/Post/NewRepost.dart';
 import 'package:escuchamos_flutter/App/View/Post/Show.dart';
 import 'package:escuchamos_flutter/App/View/Admin/Report/NavigatorReport.dart';
+import 'package:escuchamos_flutter/App/View/Post/ShowSimple.dart';
+import 'package:escuchamos_flutter/App/View/Share/Show.dart';
 import 'package:escuchamos_flutter/App/View/Story/Index.dart';
 import 'package:escuchamos_flutter/App/View/Story/Show.dart';
 import 'package:escuchamos_flutter/NoConnectionScreen.dart';
@@ -139,7 +142,14 @@ class AppRoutes {
         );
     },
 
-  'index-reactions': (context) {
+    'show-comment': (context){
+      final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+      final commentId = args['commentId'] as int;
+      return ShowComment(commentId: commentId);
+    },
+
+
+    'index-reactions': (context) {
       final args =
           ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       final model = args['model'] as String;
@@ -162,6 +172,18 @@ class AppRoutes {
       final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       final postId = args['postId'] as int;
       return NewRepost(postId: postId);
+    },
+
+    'show-simple-post': (context){
+      final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+      final postId = args['postId'] as int;
+      return ShowSimplePost(postId: postId);
+    },
+
+    'show-share': (context) {
+      final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+      final id = args['id'] as int;
+      return ShowShare(id: id);
     },
 
     'show-story': (context) {

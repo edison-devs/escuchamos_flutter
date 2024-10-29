@@ -370,6 +370,7 @@ class _IndexShareState extends State<IndexShare> {
                   title: const Text(
                     'Eliminar',
                     style: TextStyle(color: AppColors.errorRed, fontSize: AppFond.subtitle),
+                    textScaleFactor: 1.0,
                   ),
                   onTap: () {
                     Navigator.pop(context); // Cerrar el modal primero
@@ -382,6 +383,7 @@ class _IndexShareState extends State<IndexShare> {
                     title: const Text(
                       'Reportar',
                       style: TextStyle(color: AppColors.errorRed, fontSize: AppFond.subtitle),
+                      textScaleFactor: 1.0,
                     ),
                     onTap: () {
                        Navigator.pop(context); // Cerrar el modal
@@ -440,8 +442,7 @@ class _IndexShareState extends State<IndexShare> {
                             String username = share.relationships.user.username;
                             int userId = share.relationships.user.id;
                             bool showShares = true;
-                            String? profilePhotoUserShare =
-                                share.relationships.user.profilePhotoUrl;
+                            String? profilePhotoUserShare = share.relationships.user.profilePhotoUrl;
                             DateTime createdAt = share.attributes.createdAt;
                             final mediaUrls = share.relationships.post.relationships.files
                                 .map((file) => file.attributes.url)
@@ -449,8 +450,7 @@ class _IndexShareState extends State<IndexShare> {
                             bool isVerified = share.relationships.user.groupId != null && 
                             (share.relationships.user.groupId!.contains(1) || 
                             share.relationships.user.groupId!.contains(2));
-                            return
-                              Container(
+                            return Container(
                             margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16), // Margen arriba y abajo
                             padding: const EdgeInsets.only(
                               left: 16,

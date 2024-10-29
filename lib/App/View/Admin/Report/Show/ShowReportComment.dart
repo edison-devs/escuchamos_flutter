@@ -29,7 +29,6 @@ class ShowReportComment extends StatefulWidget {
 
 class _ShowReportCommentState extends State<ShowReportComment> {
   CommentModel? _comment;
-  String? _name;
   String? _username;
   String? _profilePhotoUrl;
   String? _body;
@@ -77,7 +76,6 @@ class _ShowReportCommentState extends State<ShowReportComment> {
         if (response is CommentModel) {
           setState(() {
             _comment = response;
-            _name = _comment!.data.relationships.user.name;
             _username = _comment!.data.relationships.user.username;
             _profilePhotoUrl = _comment?.data.relationships.user.profilePhotoUrl;
             _createdAt = _comment?.data.attributes.createdAt;

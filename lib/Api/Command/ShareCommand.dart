@@ -33,6 +33,33 @@ class ShareCommandIndex {
   }
 }
 
+class ShareCommandShow {
+  final ShareShow _shareShowService;
+  final int id;
+
+  ShareCommandShow(this._shareShowService, this.id);
+
+  Future<dynamic> execute() async {
+    try {
+      var response = await _shareShowService.showShare(id);
+
+      if (response.statusCode == 200) {
+        return ShareModel.fromJson(response.body);
+      } else if (response.statusCode == 404) {
+        return SimpleErrorResponse.fromServiceResponse(response);
+      } else {
+        return InternalServerError.fromServiceResponse(response);
+      }
+    } on SocketException catch (e) {
+      return ApiError();
+    } on FlutterError catch (flutterError) {
+      throw Exception(
+          'Error en la aplicación Flutter: ${flutterError.message}');
+    }
+  }
+}
+
+
 class ShareCommandPost {
   final SharePost _shareService;
 

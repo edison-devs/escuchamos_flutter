@@ -64,6 +64,7 @@ class NotificationListView extends StatelessWidget {
                     'Eliminar',
                     style: TextStyle(
                         color: AppColors.errorRed, fontSize: AppFond.subtitle),
+                    textScaleFactor: 1.0, // Escala de texto fija
                   ),
                   onTap: () {
                     Navigator.pop(context); // Cerrar el modal primero
@@ -79,7 +80,7 @@ class NotificationListView extends StatelessWidget {
     );
   }
 
-@override
+  @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onPressed,
@@ -158,6 +159,7 @@ class NotificationListView extends StatelessWidget {
                         ),
                       ],
                     ),
+                    textScaleFactor: 1.0, // Escala de texto fija
                     softWrap: true,
                   ),
                   const SizedBox(height: 4.0),
@@ -167,6 +169,7 @@ class NotificationListView extends StatelessWidget {
                       color: AppColors.grey,
                       fontSize: AppFond.date,
                     ),
+                    textScaleFactor: 1.0, // Escala de texto fija
                   ),
                 ],
               ),
@@ -176,7 +179,6 @@ class NotificationListView extends StatelessWidget {
       ),
     );
   }
-
 
   String _formatDate(DateTime createdAt) {
     final now = DateTime.now();

@@ -18,7 +18,7 @@ class SettingsMenu extends StatelessWidget {
     showConfirmationDialog(
       context,
       title: 'Cerrar Sesión',
-      content: '¿Estás seguro de que quieres cerrar sesión? Esta acción no se puede deshacer.',
+      content: '¿Estás seguro de que quieres cerrar sesión?.',
       onConfirmTap: () {
         if (onLogout != null) {
           onLogout!(); // Llama a la función de eliminación

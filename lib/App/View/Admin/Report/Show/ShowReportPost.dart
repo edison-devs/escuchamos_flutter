@@ -29,7 +29,6 @@ class ShowReportPost extends StatefulWidget {
 
 class _ShowReportPostState extends State<ShowReportPost> {
   PostModel? _post;
-  String? _name;
   String? _username;
   String? _profilePhotoUrl;
   String? _body;
@@ -79,7 +78,6 @@ class _ShowReportPostState extends State<ShowReportPost> {
         if (response is PostModel) {
           setState(() {
             _post = response; // Establecer _post aquí
-            _name = _post?.data.relationships.user.name;
             _username = _post?.data.relationships.user.username;
             _profilePhotoUrl = _post?.data.relationships.user.profilePhotoUrl;
             _body = _post?.data.attributes.body;

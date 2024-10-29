@@ -537,7 +537,7 @@ Future<void> redirect(BuildContext context, datum) async {
           arguments: {
             'postId':  datum.relationships.comment!.attributes.postId,
             'highlightId': datum.relationships.comment!.id,
-            'message': 'Comentario relacionado',
+            'message': 'Presiona para ir a la',
           },
         ).then((_) {
           _callNotification(datum.id);
@@ -560,7 +560,15 @@ Future<void> redirect(BuildContext context, datum) async {
         break;
 
       case 'blocked_comment':
-        // Acción para 'blocked_comment'
+        Navigator.pushNamed(
+          context,
+          'show-comment',
+          arguments: {
+            'commentId': datum.attributes.objectId,
+          },
+        ).then((_) {
+          _deleteNotification(datum.id);
+        });
         break;
 
       case 'report_comment':
@@ -600,6 +608,15 @@ Future<void> redirect(BuildContext context, datum) async {
         break;
 
       case 'blocked_post':
+        Navigator.pushNamed(
+          context,
+          'show-simple-post',
+          arguments: {
+            'postId': datum.attributes.objectId,
+          },
+        ).then((_) {
+          _deleteNotification(datum.id);
+        });
         break;
 
       case 'report_post':
@@ -615,17 +632,27 @@ Future<void> redirect(BuildContext context, datum) async {
         break;
 
         case 'share':
-          // Navigator.pushNamed(
-          //   context,
-          //   'show-share',
-          //   arguments: {
-          //     'id': datum.attributes.objectId,
-          //   },
-          // );
+          Navigator.pushNamed(
+            context,
+            'show-share',
+            arguments: {
+              'id': datum.attributes.objectId,
+            },
+          ).then((_){
+            _callNotification(datum.id);
+          });
         break;
 
       case 'blocked_comment_report':
-        // Acción para 'blocked_comment_report'
+        Navigator.pushNamed(
+          context,
+          'show-comment',
+          arguments: {
+            'commentId': datum.attributes.objectId,
+          },
+        ).then((_) {
+          _deleteNotification(datum.id);
+        });
         break;
 
       case 'resolved_comment':
@@ -634,7 +661,7 @@ Future<void> redirect(BuildContext context, datum) async {
           'nested-comments',
           arguments: {
             'commentId': datum.attributes.objectId,
-            'message': 'Comentario reportado',
+            'message': 'Comentario sin problemas',
           },
         ).then((_) {
           _deleteNotification(datum.id);
@@ -658,7 +685,6 @@ Future<void> redirect(BuildContext context, datum) async {
         break;
     }
   }
-
 
   @override
   void dispose() {
