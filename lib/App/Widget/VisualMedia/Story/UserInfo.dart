@@ -60,7 +60,7 @@ class UserInfoWidget extends StatelessWidget {
                 ],
               ),
               Text(
-                timeAgoText(createdAt), // Usa la función para mostrar el tiempo
+                formatTimeDifference(createdAt), // Usa la función para mostrar el tiempo
                 style: const TextStyle(
                   color: Colors.grey,
                   fontSize: AppFond.date,
@@ -74,19 +74,29 @@ class UserInfoWidget extends StatelessWidget {
   }
 }
 
-  String timeAgoText(DateTime dateTime) {
-    final Duration difference = DateTime.now().difference(dateTime);
+  String formatTimeDifference(DateTime dateTime) {
+    final now = DateTime.now();
+    final difference = now.difference(dateTime);
 
     if (difference.inSeconds < 60) {
       return 'hace ${difference.inSeconds} ${difference.inSeconds == 1 ? 'segundo' : 'segundos'}';
     } else if (difference.inMinutes < 60) {
       return 'hace ${difference.inMinutes} ${difference.inMinutes == 1 ? 'minuto' : 'minutos'}';
     } else if (difference.inHours < 24) {
-      return 'hace ${difference.inHours} ${difference.inHours == 1 ? 'hora' : 'horas'}';
-    } else if (difference.inDays == 1) {
-      return 'ayer, ${dateTime.hour}:${dateTime.minute.toString().padLeft(2, '0')} ${dateTime.hour < 12 ? 'AM' : 'PM'}';
-    } else {
-      return '${dateTime.day}/${dateTime.month}/${dateTime.year}, ${dateTime.hour}:${dateTime.minute.toString().padLeft(2, '0')} ${dateTime.hour < 12 ? 'AM' : 'PM'}';
+      if (now.day == dateTime.day) {
+        return 'hoy, a las ${_formatHour(dateTime)}';
+      } else if (now.day == dateTime.day + 1) {
+        return 'ayer, a las ${_formatHour(dateTime)}';
+      }
     }
+    return ''; // Vacío para casos fuera del rango de 24 horas
   }
+
+  String _formatHour(DateTime dateTime) {
+    final hour = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    final period = dateTime.hour < 12 ? 'am' : 'pm';
+    return '$hour:$minute $period';
+  }
+
 
