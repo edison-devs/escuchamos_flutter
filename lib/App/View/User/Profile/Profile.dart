@@ -1,7 +1,12 @@
+import 'package:escuchamos_flutter/Api/Command/StoryCommand.dart';
+import 'package:escuchamos_flutter/Api/Model/StoryModels.dart';
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
+import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/FloatingCircle.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
+import 'package:escuchamos_flutter/App/Widget/VisualMedia/User/ProfileStory.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
@@ -12,7 +17,6 @@ import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/CoverPhoto.dart';
-import 'package:escuchamos_flutter/App/Widget/VisualMedia/ProfileAvatar.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Label.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SettingsMenu.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/FullScreenImage.dart';
@@ -48,6 +52,10 @@ class _UpdateState extends State<Profile> {
   bool _loadingFollow = true; // Inicialmente cargando
   int? groupId;
   bool isVerified = false;
+  StoryGroupedModel? _story;
+  bool _showBorder = false;
+  bool _isGradientBorder = false;
+  bool _hasStory = false;
 
   // Obtener el userId desde el almacenamiento seguro
   Future<void> _getStoredUserId() async {
@@ -185,6 +193,7 @@ class _UpdateState extends State<Profile> {
     super.initState();
     _callUser();
     _getStoredUserId();
+    _callStory();
   }
 
   void reloadView() {
@@ -249,6 +258,115 @@ class _UpdateState extends State<Profile> {
         _submitting = false;
       });
     }
+  }
+
+  Future<void> _callStory() async {
+    final storyCommand = StoryGroupedCommandShow(StoryGroupedShow(), widget.userId);
+    try {
+      final response = await storyCommand.execute();
+      if (mounted) {
+        if (response is StoryGroupedModel) {
+          setState(() {
+            _showBorder = true;
+            _story = response; // Establecer _post aquí
+            _isGradientBorder = _story?.data.allRead ?? false;
+            _hasStory = true;
+          });
+          print(_isGradientBorder);
+        } else if (response is SimpleErrorResponse){
+          setState(() {
+            _showBorder = false;
+          });
+        }
+        else {
+          showDialog(
+            context: context,
+            builder: (context) => PopupWindow(
+              title: response is InternalServerError
+                  ? 'Error'
+                  : 'Error de Conexión',
+              message: response.message,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        print(e.toString());
+        showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Error de Flutter',
+            message: e.toString(),
+          ),
+        );
+      }
+    }
+  }
+
+  void _showStoryOptionsModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+          child: Container(
+            decoration: const BoxDecoration(
+              color: AppColors.whiteapp,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
+            ), 
+            padding: EdgeInsets.zero,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_profileAvatarUrl != null)
+                    ListTile(
+                    leading: const Icon(CupertinoIcons.person_crop_circle, size: AppFond.iconMore,
+                    ),
+                    title: const Text(
+                      'Ver foto de perfil',
+                      style: TextStyle(color: AppColors.black, fontSize: AppFond.subtitle),
+                      textScaleFactor: 1.0,
+                    ),
+                    onTap: () {
+                      Navigator.pop(context); // Cerrar el modal
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => FullScreenImage(
+                            imageUrl: _profileAvatarUrl!,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                if (_hasStory)
+                  ListTile(
+                    leading: const Icon(CupertinoIcons.eye_fill, size: AppFond.iconMore),
+                    title: const Text(
+                      'Ver historia',
+                      style: TextStyle(color: AppColors.black, fontSize: AppFond.subtitle),
+                      textScaleFactor: 1.0,
+                    ),
+                    onTap: () async{
+                      Navigator.pop(context); // Cerrar el modal
+                      Navigator.pushNamed(
+                        context,
+                        'show-story',
+                        arguments: {
+                          'userId': widget.userId,
+                        }); 
+                        await Future.delayed(Duration(seconds: 5));          
+                        _callStory(); 
+                      // onStoryTap!();
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -348,24 +466,13 @@ class _UpdateState extends State<Profile> {
                               shape: BoxShape.circle,
                             ),
                             child: ClipOval(
-                              child: ProfileAvatar(
-                                avatarSize: 70.0,
-                                iconSize: 30.0,
-                                imageProvider: (_profileAvatarUrl != null
-                                    ? NetworkImage(_profileAvatarUrl!)
-                                    : null),
-                                onPressed: () {
-                                  if (_profileAvatarUrl != null) {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => FullScreenImage(
-                                          imageUrl: _profileAvatarUrl!,
-                                        ),
-                                      ),
-                                    );
-                                  }
+                              child: ProfileStory(
+                                profilePhotoUser: _profileAvatarUrl,
+                                onProfileTap: (){
+                                  _showStoryOptionsModal(context);
                                 },
+                                showBorder: _showBorder,
+                                isGradientBorder: _isGradientBorder,
                               ),
                             ),
                           ),
@@ -425,7 +532,7 @@ class _UpdateState extends State<Profile> {
                                   fontSize: 16,
                                   color: AppColors.black,
                                 ),
-                                textAlign: TextAlign.justify, // Justifica el texto para que ocupe todo el ancho disponible.
+                                textAlign: TextAlign.center, // Justifica el texto para que ocupe todo el ancho disponible.
                                 textScaleFactor: 1.0
                               ),
                             ),

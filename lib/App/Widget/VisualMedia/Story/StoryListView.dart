@@ -41,24 +41,24 @@ class StoryList extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                leading: const Icon(
-                  MaterialIcons.add,
-                  size: 22,
+                  leading: const Icon(MaterialIcons.add,size: AppFond.iconMore,
+                  ),
+                  title: const Text(
+                    'Subir nueva historia',
+                    style: TextStyle(color: AppColors.black, fontSize: AppFond.subtitle),
+                    textScaleFactor: 1.0,
+                  ),
+                  onTap: () {
+                    Navigator.pop(context); // Cerrar el modal
+                    onIconTap!(); // Llama a la función proporcionada
+                  },
                 ),
-                title: const Text(
-                  'Subir nueva historia',
-                  style: TextStyle(color: AppColors.black, fontSize: AppFond.subtitle),
-                ),
-                onTap: () {
-                  Navigator.pop(context); // Cerrar el modal
-                  onIconTap!(); // Llama a la función proporcionada
-                },
-              ),
                 ListTile(
-                  leading: const Icon(CupertinoIcons.eye_fill, size: 22),
+                  leading: const Icon(CupertinoIcons.eye_fill, size: AppFond.iconMore),
                   title: const Text(
                     'Ver historia',
                     style: TextStyle(color: AppColors.black, fontSize: AppFond.subtitle),
+                    textScaleFactor: 1.0,
                   ),
                   onTap: () {
                     Navigator.pop(context); // Cerrar el modal
@@ -140,7 +140,7 @@ class StoryList extends StatelessWidget {
                                 ? const Icon(
                                     CupertinoIcons.person_fill, // Icono que se muestra si no hay imagen
                                     color: AppColors.inputDark,
-                                    size: 24,
+                                    size: 30,
                                   )
                                 : null,
                           ),

@@ -42,7 +42,7 @@ class AppFond {
   static const double title = 18.0; // Tamaño de letra para el título
   static const double label = 16.0;
   static const double subtitle = 14.0; // Tamaño de letra para el subtítulo
-  static const double text = 12.00;
+  static const double text = 12.0;
   static const double username = 15.0;
   static const double name = 13.0;
   static const double date = 12.0;

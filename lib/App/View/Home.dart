@@ -155,7 +155,6 @@ class _HomeState extends State<Home> {
             _story = response; // Establecer _post aquí
             _isGradientBorder = _story?.data.allRead;
           });
-          print(_isGradientBorder);
         } else if (response is SimpleErrorResponse){
           setState(() {
             _showAddIcon = true;

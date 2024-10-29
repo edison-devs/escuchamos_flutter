@@ -112,7 +112,7 @@ class FullScreenStory extends StatelessWidget {
                     children: [
                       ProfileAvatar(
                         avatarSize: 35.0,
-                        iconSize: 30.0,
+                        iconSize: 20.0,
                         imageProvider: profileAvatarUrl != null
                             ? NetworkImage(profileAvatarUrl!)
                             : null,
