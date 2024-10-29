@@ -492,7 +492,6 @@ Future<void> redirect(BuildContext context, datum) async {
     switch (datum.attributes.type) {
       case 'reaction_comment':
         final int commentId = datum.relationships.reaction!.attributes.objectId;
-
         Navigator.pushNamed(
           context,
           'nested-comments',
@@ -500,7 +499,9 @@ Future<void> redirect(BuildContext context, datum) async {
             'commentId': commentId,
             'message': 'Reacción a tu comentario',
           },
-        );
+        ).then((_) {
+          _callNotification(datum.id);
+        });
         break;
 
       case 'reaction_post':
@@ -510,11 +511,13 @@ Future<void> redirect(BuildContext context, datum) async {
           arguments: {
             'id': datum.relationships.reaction!.attributes.objectId,
           },
-        );
+        ).then((_) {
+          _callNotification(datum.id);
+        });
         break;
 
       case 'follower':
-        final result = await Navigator.pushNamed(
+        Navigator.pushNamed(
           context,
           'navigator-follow',
           arguments: {
@@ -522,15 +525,38 @@ Future<void> redirect(BuildContext context, datum) async {
             'initialTab': 'follower',
             'highlightId': datum.attributes.objectId,
           },
-        );
+        ).then((_) {
+          _callNotification(datum.id);
+        });
         break;
 
       case 'comment_post':
-        
+        Navigator.pushNamed(
+          context,
+          'index-comments',
+          arguments: {
+            'postId':  datum.relationships.comment!.attributes.postId,
+            'highlightId': datum.relationships.comment!.id,
+            'message': 'Comentario relacionado',
+          },
+        ).then((_) {
+          _callNotification(datum.id);
+        });       
         break;
 
       case 'comment_reply':
-        // Acción para 'comment_reply'
+      final int commentId = datum.relationships.comment.id;
+        Navigator.pushNamed(
+          context,
+          'nested-comments',
+          arguments: {
+            'commentId': datum.relationships.comment.attributes.commentId,
+            'message': 'Respuesta a tu comentario',
+            'highlight_id': commentId,
+          },
+        ).then((_) {
+          _callNotification(datum.id);
+        });
         break;
 
       case 'blocked_comment':
@@ -538,27 +564,64 @@ Future<void> redirect(BuildContext context, datum) async {
         break;
 
       case 'report_comment':
-        // Acción para 'report_comment'
+        Navigator.pushNamed(
+          context,
+          'show-report-comment',
+          arguments: {
+            'commentId': datum.attributes.objectId,
+          },
+        ).then((_) {
+          _callNotification(datum.id);
+        });
         break;
 
       case 'repost':
-        // Acción para 'repost'
+        Navigator.pushNamed(
+          context,
+          'show-post',
+          arguments: {
+            'id': datum.attributes.objectId,
+          },
+        ).then((_) {
+          _callNotification(datum.id);
+        });
         break;
 
       case 'notification_escuchamos':
-        // Acción para 'notification_escuchamos'
+        Navigator.pushNamed(
+          context,
+          'show-post',
+          arguments: {
+            'id': datum.attributes.objectId,
+          },
+        ).then((_) {
+          _callNotification(datum.id);
+        });
         break;
 
       case 'blocked_post':
-        // Acción para 'blocked_post'
         break;
 
       case 'report_post':
-        // Acción para 'report_post'
+        Navigator.pushNamed(
+          context,
+          'show-report-post',
+          arguments: {
+            'postId': datum.attributes.objectId,
+          },
+        ).then((_) {
+          _callNotification(datum.id);
+        });
         break;
 
-      case 'share':
-        // Acción para 'share'
+        case 'share':
+          // Navigator.pushNamed(
+          //   context,
+          //   'show-share',
+          //   arguments: {
+          //     'id': datum.attributes.objectId,
+          //   },
+          // );
         break;
 
       case 'blocked_comment_report':
@@ -566,11 +629,28 @@ Future<void> redirect(BuildContext context, datum) async {
         break;
 
       case 'resolved_comment':
-        // Acción para 'resolved_comment'
+        Navigator.pushNamed(
+          context,
+          'nested-comments',
+          arguments: {
+            'commentId': datum.attributes.objectId,
+            'message': 'Comentario reportado',
+          },
+        ).then((_) {
+          _deleteNotification(datum.id);
+        });
         break;
 
       case 'resolved_post':
-        // Acción para 'resolved_post'
+        Navigator.pushNamed(
+          context,
+          'show-post',
+          arguments: {
+            'id': datum.attributes.objectId,
+          },
+        ).then((_) {
+          _deleteNotification(datum.id);
+        });
         break;
 
       default:

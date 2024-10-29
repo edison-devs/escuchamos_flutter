@@ -580,6 +580,7 @@ class _NestedCommentsState extends State<NestedComments> {
                         child: IndexComment(
                           commentId: widget.commentId,
                           postId: postId,
+                          highlightId: widget.highlightId,
                         ),
                       ),
                     ),

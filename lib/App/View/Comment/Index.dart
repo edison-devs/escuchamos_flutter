@@ -36,11 +36,13 @@ class IndexComment extends StatefulWidget {
   final int? postId;
   final int? commentId;
   final int? highlightId;
+  final String? message;
 
   IndexComment({
     this.postId,
     this.commentId,
     this.highlightId,
+    this.message,
     });
 
   @override
@@ -702,6 +704,61 @@ void updateCommentPopup(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
+                      Visibility(
+                        visible: widget.message != null && widget.message!.isNotEmpty,
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.pushNamed(
+                              context,
+                              'show-post',
+                              arguments: {
+                                'id': widget.postId,
+                              },
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '${widget.message}: ', 
+                                    style: const TextStyle(
+                                      fontSize: AppFond.label,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.black,
+                                    ),
+                                  ),
+                                  const TextSpan(
+                                    text: 'Presiona para ver la ',
+                                    style: TextStyle(
+                                      fontSize: AppFond.label,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.black,
+                                    ),
+                                  ),
+                                  const TextSpan(
+                                    text: 'publicación ',
+                                    style: TextStyle(
+                                      fontSize: AppFond.label,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primaryBlue,
+                                    ),
+                                  ),
+                                  const TextSpan(
+                                    text: 'completa.',
+                                    style: TextStyle(
+                                      fontSize: AppFond.label,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primaryBlue,
+                                    ),
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                       Expanded(
                         child: comments.isEmpty
                             ? const Center(

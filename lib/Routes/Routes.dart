@@ -114,8 +114,9 @@ class AppRoutes {
     'index-comments': (context) {
       final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       final postId = args['postId'] as int;
-      final highlightId = args['highlight_id'] as int?;
-      return IndexComment(postId: postId, highlightId: highlightId);
+      final highlightId = args['highlightId'] as int?;
+      final message = args['message'] as String?;
+      return IndexComment(postId: postId, highlightId: highlightId, message: message);
     },
 
     'show-post': (context) {

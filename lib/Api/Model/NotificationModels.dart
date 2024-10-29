@@ -186,7 +186,6 @@ class DatumRelationships {
         comment: json["comment"] == null ? null : Comment.fromJson(json["comment"]),
         reaction: json["reaction"] == null ? null : Reaction.fromJson(json["reaction"]),
         share: json["share"] == null ? null : Comment.fromJson(json["share"]),
-
     );
 
     Map<String, dynamic> toJson() => {
