@@ -23,8 +23,6 @@ import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/UserService.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
 
-int id_ = 0;
-
 final FlutterSecureStorage _storage = FlutterSecureStorage();
 
 String _formatDate(DateTime createdAt) {
@@ -224,25 +222,25 @@ class _IndexShareState extends State<IndexShare> {
     }
   }
 
-  Future<void> _callShare() async {
-    final shareCommand = ShareCommandShow(ShareShow(), id_);
+  Future<void> _callShare(int id) async {
+    final shareCommand = ShareCommandShow(ShareShow(), id);
     try {
       final response = await shareCommand.execute();
       if (mounted) {
         if (response is ShareModel) {
-          setState(() {
-            _share = response; // Establecer _post aquí
-          });
         } else {
-          showDialog(
-            context: context,
-            builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
-              message: response.message,
-            ),
-          );
+          setState(() {
+              shares.removeWhere((share) => share.id == id);
+          });
+          // showDialog(
+          //   context: context,
+          //   builder: (context) => PopupWindow(
+          //     title: response is InternalServerError
+          //         ? 'Error'
+          //         : 'Error de Conexión',
+          //     message: response.message,
+          //   ),
+          // );
         }
       }
     } catch (e) {
@@ -668,9 +666,6 @@ class _IndexShareState extends State<IndexShare> {
                                   mediaUrls: mediaUrls,
                                   body: share.relationships.post.attributes.body,
                                   onTap: (){ 
-                                  setState(() {
-                                    id_ = share.id;
-                                  });
                                   int postId = share.attributes.postId;
                                   Navigator.pushNamed(
                                     context,
@@ -678,7 +673,9 @@ class _IndexShareState extends State<IndexShare> {
                                     arguments: {
                                       'id': postId,
                                     }
-                                  );
+                                  ).then((_) {
+                                    _callShare(share.id);
+                                  });
                                   },
                                   color: AppColors.whiteapp, // Transparente ya que el container tiene fondo
                                   margin: const EdgeInsets.only(
