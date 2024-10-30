@@ -79,6 +79,11 @@ class PostCreate {
     final streamedResponse = await request.send();
 
     final response = await http.Response.fromStream(streamedResponse);
+
+    if (response.statusCode == 204) {
+      return ServiceResponse.fromJsonString('{}', response.statusCode);
+    }
+
     return ServiceResponse.fromJsonString(
       utf8.decode(response.bodyBytes),
       response.statusCode,

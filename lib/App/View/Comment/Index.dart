@@ -361,8 +361,6 @@ class _IndexCommentState extends State<IndexComment> {
         file: mediaUrl != null ? File(mediaUrl) : null,
       );
 
-      print("Tipo de archivo: ${mediaUrl.runtimeType}");
-
       if (response is ValidationResponse) {
         if (response.key['body'] != null) {
           setState(() {
@@ -374,7 +372,15 @@ class _IndexCommentState extends State<IndexComment> {
             });
           });
         }
-      } else if (response is SuccessResponse) {
+      } else  if (response == 204){
+        showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'No se puede comentar, este contenido se encuentra bloqueado',
+            message: 'Este contenido se encuentra bloqueado',
+          ),
+        );
+      }else if (response is SuccessResponse) {
         Navigator.of(context).pop();
         _reloadComment();
       } else {
@@ -493,12 +499,18 @@ void updateCommentPopup(
     if (index < 0 || index >= comments.length) return;
 
     try {
-      var response =
-          await ReactionCommandPost(ReactionPost()).execute('comment', id);
+      var response = await ReactionCommandPost(ReactionPost()).execute('comment', id);
       commentId_ = id;
 
       if (response is SuccessResponse) {
         await _callComment();
+      } else if (response == 204) {
+        setState(() {
+          int commentIndex = comments.indexWhere((comment) => comment.id == id);
+          if (commentIndex != -1) {
+            comments.removeAt(commentIndex);
+          }
+        });
       } else {
         setState(() {
           reactionStates[id] = !reactionStates[id]!;

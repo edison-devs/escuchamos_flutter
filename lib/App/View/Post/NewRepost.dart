@@ -142,7 +142,15 @@ class _NewRepostState extends State<NewRepost> {
             (Route<dynamic> route) => false, // Elimina todas las rutas anteriores
           );
         }); // Navega al home
-      } else
+      } else if (response == 204){
+        await showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Esta publicacion se encuentra bloqueada',
+            message: 'No es posible repostear.',
+          ),
+        );
+      }else
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

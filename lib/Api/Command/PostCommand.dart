@@ -53,6 +53,8 @@ class PostCommandCreate {
 
       if (response.statusCode == 201) {
         return SuccessResponse.fromServiceResponse(response);
+      }  else if (response.statusCode == 204) {
+        return 204;
       } else if (response.statusCode == 500) {
         return InternalServerError.fromServiceResponse(response);
       } else {

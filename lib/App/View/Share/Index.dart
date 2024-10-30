@@ -23,6 +23,8 @@ import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/UserService.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
 
+int id_ = 0;
+
 final FlutterSecureStorage _storage = FlutterSecureStorage();
 
 String _formatDate(DateTime createdAt) {
@@ -73,6 +75,7 @@ class _IndexShareState extends State<IndexShare> {
   String? _name;
   String? _username;
   String? _profilePhotoUser;
+  ShareModel? _share;
 
 
   final filters = {
@@ -215,6 +218,41 @@ class _IndexShareState extends State<IndexShare> {
           builder: (context) => PopupWindow(
             title: 'Error de Flutter',
             message: 'Espera un poco, pronto lo solucionaremos.',
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _callShare() async {
+    final shareCommand = ShareCommandShow(ShareShow(), id_);
+    try {
+      final response = await shareCommand.execute();
+      if (mounted) {
+        if (response is ShareModel) {
+          setState(() {
+            _share = response; // Establecer _post aquí
+          });
+        } else {
+          showDialog(
+            context: context,
+            builder: (context) => PopupWindow(
+              title: response is InternalServerError
+                  ? 'Error'
+                  : 'Error de Conexión',
+              message: response.message,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        print(e.toString());
+        showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Error de Flutter',
+            message: e.toString(),
           ),
         );
       }
@@ -630,6 +668,9 @@ class _IndexShareState extends State<IndexShare> {
                                   mediaUrls: mediaUrls,
                                   body: share.relationships.post.attributes.body,
                                   onTap: (){ 
+                                  setState(() {
+                                    id_ = share.id;
+                                  });
                                   int postId = share.attributes.postId;
                                   Navigator.pushNamed(
                                     context,

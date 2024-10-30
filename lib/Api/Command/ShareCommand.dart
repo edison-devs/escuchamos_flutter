@@ -74,7 +74,9 @@ class ShareCommandPost {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return SuccessResponse.fromServiceResponse(response);
-      } else if (response.statusCode == 500) {
+      } else if (response.statusCode == 204){
+        return 204;
+      }else if (response.statusCode == 500) {
         return InternalServerError.fromServiceResponse(response);
       } else {
         var content = response.body['validation'] ?? response.body['error'];

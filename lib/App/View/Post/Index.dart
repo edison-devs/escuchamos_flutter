@@ -170,7 +170,11 @@ class _IndexPostState extends State<IndexPost> {
         if (response is PostModel) {
           if (postId_ != 0) {
             setState(() {
-              _post = response;
+              _post = response; 
+              if (_post?.data.attributes.statusId == 4) {
+                posts.removeWhere((post) => post.id == postId_ || post.attributes.postId == postId_);
+              }
+
               String? body =_post!.data.attributes.body;
               int totalSharesCount =_post!.data.relationships.totalSharesCount;
               for (var post in posts) {
@@ -242,6 +246,10 @@ class _IndexPostState extends State<IndexPost> {
         postId_ = id;
         if (response is SuccessResponse) {
           await _callPost();
+        } else if (response == 204) {
+          setState(() {
+            posts.removeWhere((post) => post.id == id || post.attributes.postId == id);
+          });
         } else {
           setState(() {
             reactionStates[id] = !reactionStates[id]!;
@@ -569,7 +577,12 @@ class _IndexPostState extends State<IndexPost> {
             message: response.message,
           ),
         );
-      } else {
+      } else if (response == 204) {
+        setState(() {
+          posts.removeWhere(
+              (post) => post.id == postId || post.attributes.postId == postId);
+        });
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

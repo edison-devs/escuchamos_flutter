@@ -235,7 +235,16 @@ class _NestedCommentsState extends State<NestedComments> {
 
       if (response is SuccessResponse) {
           await _callComment();
-      } else {
+      } else if (response == 204) {
+        await showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Este comentario se encuentra bloqueado',
+            message: 'No es posible reaccionar.',
+          ),
+        );
+      }
+     else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(

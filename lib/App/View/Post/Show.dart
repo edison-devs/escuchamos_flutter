@@ -90,7 +90,22 @@ class _ShowState extends State<Show> {
       if (mounted) {
         if (response is PostModel) {
           setState(() {
-            _post = response; // Establecer _post aquí
+           _post = response;
+          });
+          setState(() {
+            
+            if(_post?.data.attributes.statusId == 4){
+              showDialog(
+                context: context,
+                builder: (context) => PopupWindow(
+                    title: 'Esta publicación está bloqueada',
+                    message: 'No puedes interactuar con ella.'
+                ),
+              ).then((_) {
+               Navigator.of(context).pop();
+              });  
+            }
+
             _userId = _post?.data.relationships.user.id;
             _username = _post?.data.relationships.user.username;
             _profilePhotoUrl = _post?.data.relationships.user.profilePhotoUrl;
@@ -139,7 +154,15 @@ class _ShowState extends State<Show> {
       var response =  await ReactionCommandPost(ReactionPost()).execute('post', widget.id);
       if (response is SuccessResponse) {
         await _callPost();
-      } else {
+      } else if (response == 204) {
+        await showDialog(
+          context: context,
+          builder: (context) => PopupWindow(
+            title: 'Esta publicación se encuentra bloqueada',
+            message: 'No es posible reaccionar.',
+          ),
+        );
+        } else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(

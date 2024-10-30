@@ -59,6 +59,10 @@ class ReactionPost {
       body: body,
     );
 
+    if (response.statusCode == 204) {
+      return ServiceResponse.fromJsonString('{}', response.statusCode);
+    }
+
     return ServiceResponse.fromJsonString(
       utf8.decode(response.bodyBytes),
       response.statusCode,
