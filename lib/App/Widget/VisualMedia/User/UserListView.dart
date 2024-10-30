@@ -57,29 +57,32 @@ class UserListView extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          constraints: const BoxConstraints(maxWidth: 150),
-                          child: Flexible(
-                            child: Text(
-                              usernameUser,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: AppFond.username,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  usernameUser,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: AppFond.username,
+                                  ),
+                                  textScaleFactor: 1.0,
+                                  overflow: TextOverflow.ellipsis, // Recortar con puntos suspensivos si es demasiado largo
+                                  maxLines: 1, // Limitar a una sola línea
+                                ),
                               ),
-                              textScaleFactor: 1.0,
-                              overflow: TextOverflow.ellipsis, // Recortar con puntos suspensivos si es demasiado largo
-                              maxLines: 1, // Limitar a una sola línea
-                            ),
+                              const SizedBox(width: 4), // Espacio entre el nombre y el ícono de verificación
+                              if (isVerified)
+                                const Icon(
+                                  CupertinoIcons.checkmark_seal_fill,
+                                  size: AppFond.iconVerified,
+                                  color: AppColors.primaryBlue, // Cambia el color según prefieras
+                                ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 4), // Espaciador entre el nombre y el ícono
-                        if (isVerified)
-                          const Icon(
-                            CupertinoIcons.checkmark_seal_fill,// Reemplaza con el ícono que desees
-                            color: AppColors.primaryBlue, // Cambia el color según sea necesario
-                            size: 16, // Tamaño del ícono
-                          ),
-                      ],
+                      ]
                     ),
                     Text(
                       '$nameUser',

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Input.dart'; // Asegúrate de que esta ruta sea correcta
 import 'package:escuchamos_flutter/App/View/User/Index.dart';
-import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
 
 class SearchView extends StatefulWidget {
   @override
@@ -16,18 +15,21 @@ class _SearchViewState extends State<SearchView> {
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() {
-      if (_searchController.text != _searchText) {
-        setState(() {
-          _searchText = _searchController.text;
-        });
-      }
-    });
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    if (_searchController.text != _searchText) {
+      setState(() {
+        _searchText = _searchController.text;
+      });
+    }
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
+    // Elimina el listener antes de desechar el controlador
+    _searchController.removeListener(_onSearchChanged);
     super.dispose();
   }
 

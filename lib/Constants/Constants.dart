@@ -67,6 +67,7 @@ class AppFond {
   static const double iconSize = 25.0;
   static const double iconSizeSmall = 15.0;
   static const double iconSizeShare = 20.0;
+  static const double iconAdd = 43.0;
 
 }
   // -------------------------------------------------------------------------//

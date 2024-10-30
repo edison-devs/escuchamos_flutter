@@ -659,11 +659,21 @@ class _SearchInputState extends __BasicInputState {
   void initState() {
     super.initState();
     // Agrega un listener para actualizar el estado de _hasText basado en el contenido del input
-    _controller.addListener(() {
-      setState(() {
-        _hasText = _controller.text.isNotEmpty;
-      });
+    _controller.addListener(_onTextChanged);
+  }
+
+  // Método para manejar el cambio de texto
+  void _onTextChanged() {
+    setState(() {
+      _hasText = _controller.text.isNotEmpty;
     });
+  }
+
+  @override
+  void dispose() {
+    // Elimina el listener del controlador
+    _controller.removeListener(_onTextChanged);
+    super.dispose();
   }
 
   @override

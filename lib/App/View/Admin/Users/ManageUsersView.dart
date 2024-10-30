@@ -15,18 +15,21 @@ class _ManageUsersViewState extends State<ManageUsersView> {
   @override
   void initState() {
     super.initState();
-  _searchController.addListener(() {
-        if (_searchController.text != _searchText) {
-          setState(() {
-            _searchText = _searchController.text;
-          });
-        }
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    if (_searchController.text != _searchText) {
+      setState(() {
+        _searchText = _searchController.text;
       });
+    }
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
+    // Elimina el listener antes de desechar el controlador
+    _searchController.removeListener(_onSearchChanged);
     super.dispose();
   }
 
@@ -45,10 +48,9 @@ class _ManageUsersViewState extends State<ManageUsersView> {
             fontWeight: FontWeight.w800,
             color: AppColors.black,
           ),
-        textScaleFactor: 1.0,
+          textScaleFactor: 1.0,
         ),
       ),
-
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -72,12 +74,10 @@ class _ManageUsersViewState extends State<ManageUsersView> {
             child: FutureBuilder<Widget>(
               future: _fetchUsers(),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done &&
-                    snapshot.hasData) {
+                if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
                   return snapshot.data!;
                 } else {
-                  return const SizedBox
-                    .shrink(); // Muestra un widget vacío mientras no haya datos.
+                  return const SizedBox.shrink(); // Muestra un widget vacío mientras no haya datos.
                 }
               },
             ),
@@ -88,10 +88,10 @@ class _ManageUsersViewState extends State<ManageUsersView> {
   }
 
   Future<Widget> _fetchUsers() async {
+    // Se asegura de que el Future no acceda al controlador después de ser desechado
+    if (!mounted) return const SizedBox.shrink(); // Evitar operaciones si el widget no está montado
     return IndexManageUser(
       search_: _searchText,
     );
   }
-
 }
-

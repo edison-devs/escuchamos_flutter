@@ -371,104 +371,87 @@ class _UpdateState extends State<Profile> {
 
   @override
   Widget build(BuildContext context) {
-    Widget? floatingButton;
-    if (_storedUserId != null && _storedUserId == widget.userId) {
-      floatingButton = FloatingAddButton(
-        onTap: () {
-          // Navegar a la vista usando el nombre de la ruta
-          Navigator.pushNamed(context, 'new-post'); // Reemplaza 'home' con el nombre de tu ruta
-        },
-      );
-    }
     return Scaffold(
+      backgroundColor: AppColors.whiteapp,
+      appBar: AppBar(
         backgroundColor: AppColors.whiteapp,
-        appBar: AppBar(
-          backgroundColor: AppColors.whiteapp,
-          centerTitle: true,
-          title: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center, // Asegura que el Row esté centrado
-                  children: [
-                    Text(
-                      username ?? '...',
-                      style: const TextStyle(
-                        fontSize: AppFond.title,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.black,
-                      ),
-                    textScaleFactor: 1.0
-                    ),
-                    const SizedBox(width: 4), // Espaciado entre el texto y el ícono
-                    if (isVerified)
-                      const Icon(
-                        CupertinoIcons.checkmark_seal_fill, // Cambia este ícono según tus necesidades
-                        color: AppColors.primaryBlue, // Color del ícono
-                        size: AppFond.iconVerified // Tamaño del ícono
-                      ),
-                  ],
-                ),
-              ],
-          ),
-          actions: [
-            if (_storedUserId != null && _storedUserId == widget.userId) // Validación del userId
-              SettingsMenu(
-                onEditProfile: () async {
-                  await Navigator.pushNamed(context, 'edit-profile');
-                  reloadView();
-                },
-                onLogout: () async {
-                  if (!_submitting) {
-                    await _logout(context);
-                  }
-                },
-                isEnabled: !_submitting, // Pasar el estado
+        centerTitle: true,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              username ?? '...',
+              style: const TextStyle(
+                fontSize: AppFond.title,
+                fontWeight: FontWeight.w800,
+                color: AppColors.black,
+              ),
+              textScaleFactor: 1.0,
+            ),
+            const SizedBox(width: 4),
+            if (isVerified)
+              const Icon(
+                CupertinoIcons.checkmark_seal_fill,
+                color: AppColors.primaryBlue,
+                size: AppFond.iconVerified,
               ),
           ],
         ),
-        body: CustomScrollView(
-          slivers: [
-            // Sección de historias
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      alignment: Alignment.center,
-                      children: [
-                        CoverPhoto(
-                          height: 140.0,
-                          iconSize: 40.0,
-                          imageProvider: _coverPhotoUrl != null
-                              ? NetworkImage(_coverPhotoUrl!)
-                              : null,
-                          onPressed: () {
-                            if (_coverPhotoUrl != null) {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => FullScreenImage(
-                                    imageUrl: _coverPhotoUrl!,
+        actions: [
+          if (_storedUserId != null && _storedUserId == widget.userId)
+            SettingsMenu(
+              onEditProfile: () async {
+                await Navigator.pushNamed(context, 'edit-profile');
+                reloadView();
+              },
+              onLogout: () async {
+                if (!_submitting) {
+                  await _logout(context);
+                }
+              },
+              isEnabled: !_submitting,
+            ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.center,
+                        children: [
+                          CoverPhoto(
+                            height: 140.0,
+                            iconSize: 40.0,
+                            imageProvider: _coverPhotoUrl != null
+                                ? NetworkImage(_coverPhotoUrl!)
+                                : null,
+                            onPressed: () {
+                              if (_coverPhotoUrl != null) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => FullScreenImage(
+                                      imageUrl: _coverPhotoUrl!,
+                                    ),
                                   ),
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                        Positioned(
-                          bottom: -30,
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                            ),
+                                );
+                              }
+                            },
+                          ),
+                          Positioned(
+                            bottom: -30,
                             child: ClipOval(
                               child: ProfileStory(
                                 profilePhotoUser: _profileAvatarUrl,
-                                onProfileTap: (){
+                                onProfileTap: () {
                                   _showStoryOptionsModal(context);
                                 },
                                 showBorder: _showBorder,
@@ -476,157 +459,182 @@ class _UpdateState extends State<Profile> {
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 40),
-                    Column(
-                      children: [
-                        Align(
-                          alignment: Alignment.center,
-                          child: Text(
-                            '${name ?? '...'}',
-                            style: const TextStyle(
-                              fontSize: AppFond.title,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.black,
-                            ),
-                          textScaleFactor: 1.0
-                          ),
-                        ),
-                        const SizedBox(
-                            height:
-                                8), // Espaciado entre el username y el label
-                        if (_storedUserId != null &&
-                            _storedUserId != widget.userId)
+                        ],
+                      ),
+                      const SizedBox(height: 40),
+                      Column(
+                        children: [
                           Align(
                             alignment: Alignment.center,
-                            child: _loadingFollow
-                                ? CustomLoadingIndicator(
-                                    color: AppColors.primaryBlue,
-                                    size:
-                                        20) // Muestra el indicador circular cuando está cargando
-                                : GenericButton(
-                                    label: isFollowing ? 'Siguiendo' : 'Seguir',
-                                    onPressed: _postFollow,
-                                    isLoading: _submitting,
-                                    width: 120, // Ancho personalizado
-                                    height: 40, // Alto personalizado
-                                    color: isFollowing
-                                        ? AppColors.inputDark
-                                        : AppColors.primaryBlue,
-                                  ),
+                            child: Text(
+                              '${name ?? '...'}',
+                              style: const TextStyle(
+                                fontSize: AppFond.title,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.black,
+                              ),
+                              textScaleFactor: 1.0,
+                            ),
                           ),
-                        if (_storedUserId != null &&
-                            _storedUserId != widget.userId)
                           const SizedBox(height: 8),
-                        Visibility(
-                          visible: biography?.isNotEmpty ?? false, // Muestra el texto solo si biography no es nulo y no está vacío.
-                          child: Container(
-                            width: double.infinity, // Hace que el Container ocupe todo el ancho disponible.
+                          if (_storedUserId != null && _storedUserId != widget.userId)
+                            Align(
+                              alignment: Alignment.center,
+                              child: _loadingFollow
+                                  ? CustomLoadingIndicator(
+                                      color: AppColors.primaryBlue,
+                                      size: 20,
+                                    )
+                                  : GenericButton(
+                                      label: isFollowing ? 'Siguiendo' : 'Seguir',
+                                      onPressed: _postFollow,
+                                      isLoading: _submitting,
+                                      width: 120,
+                                      height: 40,
+                                      color: isFollowing
+                                          ? AppColors.inputDark
+                                          : AppColors.primaryBlue,
+                                    ),
+                            ),
+                          if (_storedUserId != null && _storedUserId != widget.userId)
+                            const SizedBox(height: 8),
+                          Visibility(
+                            visible: biography?.isNotEmpty ?? false,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10.0), // Agrega un padding de 16 píxeles a los lados.
+                              padding: const EdgeInsets.symmetric(horizontal: 10.0),
                               child: Text(
-                                biography ?? '', // Muestra la biografía si existe, de lo contrario muestra una cadena vacía.
+                                biography ?? '',
                                 style: const TextStyle(
                                   fontSize: 16,
                                   color: AppColors.black,
                                 ),
-                                textAlign: TextAlign.center, // Justifica el texto para que ocupe todo el ancho disponible.
-                                textScaleFactor: 1.0
+                                textAlign: TextAlign.center,
+                                textScaleFactor: 1.0,
                               ),
                             ),
                           ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            LabelAction(
-                              text: createdAt != null
-                                  ? 'Se unió el ${_formatDate(createdAt!)}'
-                                  : '...',
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                color: AppColors.black,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              LabelAction(
+                                text: createdAt != null
+                                    ? 'Se unió el ${_formatDate(createdAt!)}'
+                                    : '...',
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  color: AppColors.black,
+                                ),
+                                icon: MaterialIcons.date,
                               ),
-                              icon: MaterialIcons.date,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              '${followers ?? '0'}',
-                              style: const TextStyle(
-                                fontSize: AppFond.subtitle,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.black,
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                '${followers ?? '0'}',
+                                style: const TextStyle(
+                                  fontSize: AppFond.subtitle,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.black,
+                                ),
+                                textScaleFactor: 1.0,
                               ),
-                              textScaleFactor: 1.0
-                            ),
-                            const SizedBox(width: 4),
-                            LabelAction(
-                              text: 'Seguidores',
-                              onPressed: () async {
-                                final result = await Navigator.pushNamed(
-                                  context,
-                                  'navigator-follow',
-                                  arguments: {
-                                    'userId': widget.userId,
-                                    'initialTab':
-                                    'follower', // Reemplaza con el ID del usuario seguido
-                                  },
-                                );
-                                reloadView();
-                              },
-                              padding: EdgeInsets.zero,
-                            ),
-                            const SizedBox(width: 20),
-                            Text(
-                              '${following ?? '0'}',
-                              style: const TextStyle(
-                                fontSize: AppFond.subtitle,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.black,
+                              const SizedBox(width: 4),
+                              LabelAction(
+                                text: 'Seguidores',
+                                onPressed: () async {
+                                  await Navigator.pushNamed(
+                                    context,
+                                    'navigator-follow',
+                                    arguments: {
+                                      'userId': widget.userId,
+                                      'initialTab': 'follower',
+                                    },
+                                  );
+                                  reloadView();
+                                },
+                                padding: EdgeInsets.zero,
                               ),
-                              textScaleFactor: 1.0
-                            ),
-                            const SizedBox(width: 4),
-                            LabelAction(
-                              text: 'Seguidos',
-                              onPressed: () async {
-                                final result = await Navigator.pushNamed(
-                                  context,
-                                  'navigator-follow',
-                                  arguments: {
-                                    'userId': widget.userId,
-                                    'initialTab':
-                                        'followed', // Reemplaza con el ID del usuario seguido
-                                  },
-                                );
-                                reloadView();
-                              },
-                              padding: EdgeInsets.zero,
-                            ),
-                          ],
-                        ),
-                      ],
+                              const SizedBox(width: 20),
+                              Text(
+                                '${following ?? '0'}',
+                                style: const TextStyle(
+                                  fontSize: AppFond.subtitle,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.black,
+                                ),
+                                textScaleFactor: 1.0,
+                              ),
+                              const SizedBox(width: 4),
+                              LabelAction(
+                                text: 'Seguidos',
+                                onPressed: () async {
+                                  await Navigator.pushNamed(
+                                    context,
+                                    'navigator-follow',
+                                    arguments: {
+                                      'userId': widget.userId,
+                                      'initialTab': 'followed',
+                                    },
+                                  );
+                                  reloadView();
+                                },
+                                padding: EdgeInsets.zero,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverFillRemaining(
+                child: NavigatorUser(
+                  initialTab: widget.showShares ? 'shares' : 'posts',
+                  userId: widget.userId,
+                ),
+              ),
+            ],
+          ),
+          if (_storedUserId != null && _storedUserId == widget.userId)
+            Positioned(
+              bottom: 16,
+              right: 16,
+              child: Container(
+                width: 50, // Cambia este valor para ajustar el ancho
+                height: 50, // Cambia este valor para ajustar la altura
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryBlue,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 8.0,
+                      spreadRadius: 2.0,
+                      offset: Offset(0, 2),
                     ),
                   ],
                 ),
+                child: FloatingActionButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, 'new-post');
+                  },
+                  elevation: 0,
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: AppColors.whiteapp,
+                  child: const Icon(
+                    MaterialIcons.addRounded,
+                    size: AppFond.iconAdd, // Ajusta el tamaño del ícono
+                  ),
+                ),
               ),
             ),
-            SliverFillRemaining(
-              child: NavigatorUser(
-                initialTab: widget.showShares ? 'shares' : 'posts', // Muestra 'shares' o 'posts' según la condición
-                userId: widget.userId,
-              ),
-            ),
-          ],
-        ),
-      floatingActionButton: floatingButton, // Asigna el botón aquí
-    );     
+        ],
+      ),
+    );
   }
+
 }

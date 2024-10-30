@@ -91,6 +91,7 @@ class MaterialIcons {
   static const IconData repeat = Icons.repeat;
   static const IconData editNote = Icons.edit_note;
   static const IconData add= Icons.add;
+  static const IconData addRounded = Icons.add_rounded;
   
   static const IconData visibility = Icons.visibility;
   static const IconData visibilityOff = Icons.visibility_off;

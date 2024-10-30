@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:escuchamos_flutter/App/Widget/Dialog/CustomDialog.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';

@@ -4,11 +4,9 @@ import 'Routes/Routes.dart';
 import 'package:escuchamos_flutter/PreMain.dart';
 
 void main() async {
-
   final preMain = PreMain();
   await preMain.initializeApp();
 }
-
 
 class MyApp extends StatelessWidget {
   final String initialRoute;
