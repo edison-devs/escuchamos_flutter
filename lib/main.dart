@@ -3,14 +3,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'Routes/Routes.dart';
 import 'package:escuchamos_flutter/PreMain.dart';
 
-Future<void> initializeAndRunApp() async {
+void main() async {
+
   final preMain = PreMain();
   await preMain.initializeApp();
 }
 
-void main() {
-  initializeAndRunApp();
-}
 
 class MyApp extends StatelessWidget {
   final String initialRoute;

@@ -1,5 +1,3 @@
-import 'package:escuchamos_flutter/Api/Command/AuthCommand.dart';
-import 'package:escuchamos_flutter/Api/Service/AuthService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/ShowConfirmationDialog.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +12,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
-import 'dart:convert';
 
 class Delete extends StatefulWidget {
   @override
@@ -27,22 +24,17 @@ class _DeleteState extends State<Delete> {
   bool _submitting = false;
   String? username;
   String? name;
-  bool password = true;
-  bool email = false;
-
+  
   final _input = {
     'password': TextEditingController(),
-    'email': TextEditingController(),
   };
 
   final _borderColors = {
     'password': AppColors.inputBasic,
-    'email': AppColors.inputBasic,
   };
 
   final Map<String, String?> _errorMessages = {
     'password': null,
-    'email': null,
   };
 
   Future<void> _callUser() async {
@@ -87,120 +79,52 @@ class _DeleteState extends State<Delete> {
   }
 
   Future<void> _verifyPassword() async {
-  setState(() {
-    _submitting = true;
-  });
-
-  try {
-    var response = await VerifyPasswordCommand(VerifyPasswords()).execute(
-      _input['password']!.text,
-    );
-
-    if (response is SuccessResponse) {
-      _input['password']!.clear();
-      // Llamar a la función de confirmación para cerrar sesión
-      _showDeleteUserConfirmation(context);
-      
-      password = false;
-      email = true;
-    } else if (response is ValidationResponse) {
-      if (response.key['password'] != null) {
-        setState(() {
-          _borderColors['password'] = AppColors.inputDark;
-          _errorMessages['password'] = response.message('password');
-        });
-        Future.delayed(const Duration(seconds: 2), () {
-          if (mounted) {
-            setState(() {
-              _borderColors['password'] = AppColors.inputBasic;
-              _errorMessages['password'] = null;
-            });
-          }
-        });
-      }
-    } else {
-      await showDialog(
-        context: context,
-        builder: (context) => PopupWindow(
-          title: response is InternalServerError ? 'Error' : 'Error de Conexión',
-          message: response.message,
-        ),
-      );
-    }
-  } catch (e) {
-    await showDialog(
-      context: context,
-      builder: (context) => PopupWindow(
-        title: 'Error',
-        message: e.toString(),
-      ),
-    );
-  } finally {
-    setState(() {
-      _submitting = false;
-    });
-  }
-}
-
-
-
-  Future<void> _updateEmail() async {
     setState(() {
       _submitting = true;
     });
 
     try {
-      final body = jsonEncode({
-        'email': _input['email']!.text,
-      });
-
-      var response =
-          await AccountCommandUpdate(AccountUpdate()).execute(body: body);
+      var response = await VerifyPasswordCommand(VerifyPasswords()).execute(
+        _input['password']!.text,
+      );
 
       if (response is SuccessResponse) {
-        await showDialog(
-          context: context,
-          builder: (context) => PopupWindow(
-            title: 'Correcto',
-            message: response.message,
-          ),
-        );
-
-        Navigator.pop(context);
+        _input['password']!.clear();
+        // Llamar a la función de confirmación para cerrar sesión
+        _showDeleteUserConfirmation(context);
+        
       } else if (response is ValidationResponse) {
-        if (response.key['email'] != null) {
+        if (response.key['password'] != null) {
           setState(() {
-            _borderColors['email'] = AppColors.inputDark;
-            _errorMessages['email'] = response.message('email');
+            _borderColors['password'] = AppColors.inputDark;
+            _errorMessages['password'] = response.message('password');
           });
-          Future.delayed(Duration(seconds: 2), () {
-            setState(() {
-              _borderColors['email'] = AppColors.inputBasic;
-              _errorMessages['email'] = null;
-            });
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) {
+              setState(() {
+                _borderColors['password'] = AppColors.inputBasic;
+                _errorMessages['password'] = null;
+              });
+            }
           });
         }
       } else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title:
-                response is InternalServerError ? 'Error' : 'Error de Conexión',
+            title: 'Error',
             message: response.message,
           ),
         );
       }
     } catch (e) {
-      print(e);
-      if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => PopupWindow(
-            title: 'Error de Flutter',
-            message: 'Espera un poco, pronto lo solucionaremos.',
-          ),
-        );
-      }
+      await showDialog(
+        context: context,
+        builder: (context) => PopupWindow(
+          title: 'Error',
+          message: e.toString(),
+        ),
+      );
     } finally {
       setState(() {
         _submitting = false;
@@ -226,15 +150,18 @@ class _DeleteState extends State<Delete> {
     final token = await _storage.read(key: 'token') ?? '';
     final id = int.parse(user);
 
-    // Primero, cierra sesión
-    _logout(context);
-
     // Luego, procede a eliminar el usuario usando el ID que guardaste
     try {
       var response = await DeleteCommandUser(DeleteUser()).execute(id: id , token: token);
 
       if (response is SuccessResponse) {
+        await _clearSecureStorage();
         // Redirige al usuario a la pantalla de login
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          'login',
+          (route) => false,
+        );
 
       } else {
         await showDialog(
@@ -253,57 +180,6 @@ class _DeleteState extends State<Delete> {
           message: 'Espera un poco, pronto lo solucionaremos.',
         ),
       );
-    }
-  }
-
-  Future<void> _logout(BuildContext context) async {
-    setState(() {
-      _submitting = true;
-    });
-    final userCommandLogout = UserCommandLogout(UserLogout());
-
-    try {
-      // Ejecutar el comando de cierre de sesión
-      final response = await userCommandLogout.execute();
-
-      if (response is SuccessResponse) {
-        await showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const LogoutAnimationWidget(),
-            message: response.message,
-          ),
-        );
-        // Elimina el token y otros datos del almacenamiento seguro
-        await _clearSecureStorage();
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          'login',
-          (route) => false,
-        );
-      } else {
-        showDialog(
-          context: context,
-          builder: (context) => PopupWindow(
-            title: 'Error',
-            message: response.message,
-          ),
-        );
-      }
-    } catch (e) {
-      showDialog(
-        context: context,
-        builder: (context) => PopupWindow(
-          title: 'Error',
-          message: e.toString(),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _submitting = false;
-        });
-      }
     }
   }
 

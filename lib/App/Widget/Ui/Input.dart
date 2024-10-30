@@ -862,6 +862,7 @@ class TextArea extends StatefulWidget {
   final bool obscureText;
   final int minLines; // Añadir parámetro para líneas mínimas
   final int maxLines; // Añadir parámetro para líneas máximas
+  final int maxLength; // Añadir parámetro para el límite de caracteres
 
   TextArea({
     required this.input,
@@ -871,6 +872,7 @@ class TextArea extends StatefulWidget {
     this.obscureText = false,
     this.minLines = 8, // Valor predeterminado
     this.maxLines = 8, // Valor predeterminado
+    this.maxLength = 1000, // Límite de caracteres
   });
 
   @override
@@ -884,74 +886,104 @@ class _TextAreaState extends State<TextArea> {
   void initState() {
     super.initState();
     _obscureText = widget.obscureText;
+    widget.input.addListener(_onTextChanged); // Agrega el listener para cambios de texto
+  }
+
+  @override
+  void dispose() {
+    widget.input.removeListener(_onTextChanged); // Remueve el listener al destruir
+    super.dispose();
+  }
+
+  void _onTextChanged() {
+    final text = widget.input.text;
+
+    // Permitir hasta dos saltos de línea
+    String sanitizedText = text.replaceAll(RegExp(r'\n{3,}'), '\n\n'); // Limita a un máximo de dos saltos de línea
+
+    // Asegúrate de que no se exceda el maxLength
+    if (sanitizedText.length > widget.maxLength) {
+      sanitizedText = sanitizedText.substring(0, widget.maxLength);
+    }
+
+    // Actualiza el valor del controlador si se modifica
+    if (text != sanitizedText) {
+      widget.input.value = widget.input.value.copyWith(
+        text: sanitizedText,
+        selection: TextSelection.collapsed(offset: sanitizedText.length),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return MediaQuery(
-    data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: widget.input,
-          obscureText: _obscureText,
-          minLines: widget.minLines, // Establecer líneas mínimas
-          maxLines: widget.maxLines, // Establecer líneas máximas
-          decoration: InputDecoration(
-            hintText: 'Escribe aquí...', // Placeholder
-            hintStyle: const TextStyle(fontSize: AppFond.body, color: AppColors.grey),
-            filled: true, // Permitir color de fondo
-            fillColor: widget.fillColor, // Color de fondo
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(25),
-              borderSide: BorderSide(color: widget.border),
+      data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: widget.input,
+            obscureText: _obscureText,
+            minLines: widget.minLines, // Establecer líneas mínimas
+            maxLines: widget.maxLines, // Establecer líneas máximas
+            decoration: InputDecoration(
+              hintText: 'Escribe aquí...', // Placeholder
+              hintStyle: const TextStyle(fontSize: AppFond.body, color: AppColors.grey),
+              filled: true, // Permitir color de fondo
+              fillColor: widget.fillColor, // Color de fondo
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(25),
+                borderSide: BorderSide(color: widget.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(25),
+                borderSide: BorderSide(color: widget.border),
+              ),
+              suffixIcon: widget.obscureText
+                  ? IconButton(
+                      icon: Icon(
+                        _obscureText ? MaterialIcons.visibilityOff : MaterialIcons.visibility,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscureText = !_obscureText;
+                        });
+                      },
+                    )
+                  : null,
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(25),
-              borderSide: BorderSide(color: widget.border),
-            ),
-            suffixIcon: widget.obscureText
-                ? IconButton(
-                    icon: Icon(
-                      _obscureText ? MaterialIcons.visibilityOff : MaterialIcons.visibility,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureText = !_obscureText;
-                      });
-                    },
-                  )
-                : null,
+            style: const TextStyle(fontSize: AppFond.body),
           ),
-          style: const TextStyle(fontSize: AppFond.body),
-        ),
-        if (widget.error != null && widget.error!.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0),
-            child: Text(
-              widget.error!,
-              style: const TextStyle(color: AppColors.errorRed, fontSize: AppFond.text),
-              textScaleFactor: 1.0
+          if (widget.error != null && widget.error!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0),
+              child: Text(
+                widget.error!,
+                style: const TextStyle(color: AppColors.errorRed, fontSize: AppFond.text),
+                textScaleFactor: 1.0,
+              ),
             ),
-          ),
         ],
-      )
+      ),
     );
   }
 }
+
 
 class BodyTextField extends StatefulWidget {
   final TextEditingController input;
   final String? error;
   final int minLines;
   final int maxLines;
+  final int? maxLength;  // Nuevo parámetro para el límite de caracteres
 
   BodyTextField({
     required this.input,
     this.error,
     this.minLines = 1,
     this.maxLines = 5,
+    this.maxLength,  // Inicialización del nuevo parámetro
   });
 
   @override
@@ -960,41 +992,78 @@ class BodyTextField extends StatefulWidget {
 
 class _BodyTextFieldState extends State<BodyTextField> {
   @override
+  void initState() {
+    super.initState();
+    widget.input.addListener(_onTextChanged);  // Agrega el listener para cambios de texto
+  }
+
+  @override
+  void dispose() {
+    widget.input.removeListener(_onTextChanged);  // Remueve el listener al destruir
+    super.dispose();
+  }
+
+  void _onTextChanged() {
+    final text = widget.input.text;
+
+    // Si se pasa maxLength, elimina los saltos de línea
+    String sanitizedText = text;
+    if (widget.maxLength != null) {
+      // Elimina saltos de línea y permite hasta dos saltos de línea
+      sanitizedText = text.replaceAll(RegExp(r'\n{3,}'), '\n\n');  
+
+      // Asegúrate de que no se exceda el maxLength
+      if (sanitizedText.length > widget.maxLength!) {
+        sanitizedText = sanitizedText.substring(0, widget.maxLength!);
+      }
+    } else {
+      // Elimina saltos de línea consecutivos si no hay maxLength
+      sanitizedText = text.replaceAll(RegExp(r'\n{3,}'), '\n\n');  
+    }
+
+    if (text != sanitizedText) {
+      widget.input.value = widget.input.value.copyWith(
+        text: sanitizedText,
+        selection: TextSelection.collapsed(offset: sanitizedText.length),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MediaQuery(
-    data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: widget.input,
-          minLines: widget.minLines,
-          maxLines: widget.maxLines,
-          decoration: const InputDecoration(
-            hintText: 'Escribe aquí...',
-            hintStyle: TextStyle(fontSize: AppFond.body, color: AppColors.grey),
-            border: InputBorder.none,  // Sin bordes
-            filled: false,  // Sin fondo
-          ),
-          style: const TextStyle(fontSize: AppFond.body),
-        ),
-        if (widget.error != null && widget.error!.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0),
-            child: Text(
-              widget.error!,
-              style: const TextStyle(color: AppColors.errorRed, fontSize: AppFond.text),
-              textScaleFactor: 1.0
+      data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: widget.input,
+            minLines: widget.minLines,
+            maxLines: widget.maxLines,
+            maxLength: widget.maxLength,  // Aplica el límite de caracteres
+            buildCounter: (_, {required int currentLength, required bool isFocused, required int? maxLength}) => null,  // Oculta el contador de caracteres
+            decoration: const InputDecoration(
+              hintText: 'Escribe aquí...',
+              hintStyle: TextStyle(fontSize: AppFond.body, color: AppColors.grey),
+              border: InputBorder.none,
+              filled: false,
             ),
+            style: const TextStyle(fontSize: AppFond.body),
           ),
+          if (widget.error != null && widget.error!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0),
+              child: Text(
+                widget.error!,
+                style: const TextStyle(color: AppColors.errorRed, fontSize: AppFond.text),
+                textScaleFactor: 1.0,
+              ),
+            ),
         ],
-      )
+      ),
     );
   }
 }
-
-
-
 
 
 

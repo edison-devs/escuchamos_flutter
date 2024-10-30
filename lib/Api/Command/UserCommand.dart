@@ -259,7 +259,7 @@ class DeleteCommandUser {
       var response = await _userDeleteService.userDelete(id , token);
 
       // Manejar la respuesta según el código de estado
-      if (response.statusCode == 202) {
+      if (response.statusCode == 200) {
         return SuccessResponse.fromServiceResponse(response);
       } else if (response.statusCode == 500) {
         return InternalServerError.fromServiceResponse(response);

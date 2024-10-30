@@ -113,6 +113,7 @@ class _PopupPostWidgetState extends State<PopupPostWidget> {
                       error: widget.error,
                       minLines: 1,
                       maxLines: 6,
+                      maxLength: 1000,
                     ),
                   ),
                   // Mostrar los medios, si los hay

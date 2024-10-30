@@ -132,6 +132,7 @@ class _ShowSimplePostState extends State<ShowSimplePost> {
               _post?.data.relationships.user.groupId?.contains(2) == true,
             )
             : RepostSimpleWidget(
+                body: _post?.data.attributes.body,
                 usernameUser: _username ?? '...',
                 profilePhotoUser: _profilePhotoUrl,
                 createdAt: _createdAt ?? DateTime.now(),

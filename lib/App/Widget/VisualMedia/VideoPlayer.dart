@@ -15,8 +15,8 @@ class VideoPlayerWidget extends StatefulWidget {
 
 class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   late VideoPlayerController _controller;
-  bool _isVideoEnded = false;
   bool _showControls = false;
+  bool _isMuted = false;
   Timer? _timer;
   Timer? _hideControlsTimer;
 
@@ -25,14 +25,14 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     super.initState();
     _controller = VideoPlayerController.network(widget.videoUrl)
       ..initialize().then((_) {
-        setState(() {});
+        setState(() {
+          _controller.play();
+        });
       })
       ..addListener(() {
-        if (_controller.value.position >= _controller.value.duration &&
-            !_controller.value.isPlaying) {
-          setState(() {
-            _isVideoEnded = true;
-          });
+        if (_controller.value.position >= _controller.value.duration) {
+          _controller.seekTo(Duration.zero);
+          _controller.play();
         }
       });
 
@@ -49,10 +49,9 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
 
   void _toggleControls() {
     setState(() {
-      _showControls = true; // Show controls when video is touched
+      _showControls = !_showControls;
     });
 
-    // Hide controls automatically after 3 seconds if video is playing
     if (_controller.value.isPlaying) {
       _hideControlsTimer?.cancel();
       _hideControlsTimer = Timer(Duration(seconds: 3), () {
@@ -63,6 +62,21 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
         }
       });
     }
+  }
+
+  void _toggleMute() {
+    setState(() {
+      _isMuted = !_isMuted;
+      _isMuted ? _controller.setVolume(0) : _controller.setVolume(1);
+    });
+  }
+
+  void _goFullScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => FullScreenVideoPlayer(controller: _controller),
+      ),
+    );
   }
 
   @override
@@ -113,32 +127,45 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                   '${_formatDuration(_controller.value.position)} / ${_formatDuration(_controller.value.duration)}',
                   style: const TextStyle(
                     color: AppColors.whiteapp,
-                    fontSize: 14.0,
+                    fontSize: AppFond.subtitle,
                   ),
+                  textScaleFactor: 1.0,
                 ),
-                IconButton(
-                  icon: Icon(
-                    _isVideoEnded
-                        ? MaterialIcons.play
-                        : (_controller.value.isPlaying
+                Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        _isMuted ? MaterialIcons.volumeOff : MaterialIcons.volumeUp,
+                        color: AppColors.whiteapp,
+                        size: AppFond.iconMore,
+                      ),
+                      onPressed: _toggleMute,
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        _controller.value.isPlaying
                             ? MaterialIcons.pause
-                            : MaterialIcons.play),
-                    color: Colors.white,
-                    size: 30.0,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      if (_isVideoEnded) {
-                        _controller.seekTo(Duration.zero);
-                        _controller.play();
-                        _isVideoEnded = false;
-                      } else if (_controller.value.isPlaying) {
-                        _controller.pause();
-                      } else {
-                        _controller.play();
-                      }
-                    });
-                  },
+                            : MaterialIcons.play,
+                        color: AppColors.whiteapp,
+                        size: AppFond.iconMore,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _controller.value.isPlaying
+                              ? _controller.pause()
+                              : _controller.play();
+                        });
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(
+                        MaterialIcons.fullscreen,
+                        color: Colors.white,
+                        size: AppFond.iconMore,
+                      ),
+                      onPressed: _goFullScreen,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -164,5 +191,32 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     final minutes = twoDigits(duration.inMinutes);
     final seconds = twoDigits(duration.inSeconds.remainder(60));
     return "$minutes:$seconds";
+  }
+}
+
+class FullScreenVideoPlayer extends StatelessWidget {
+  final VideoPlayerController controller;
+
+  const FullScreenVideoPlayer({Key? key, required this.controller}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Center(
+        child: AspectRatio(
+          aspectRatio: controller.value.aspectRatio,
+          child: VideoPlayer(controller),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.black54,
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Icon(
+          MaterialIcons.fullscreenExit,
+          color: AppColors.whiteapp,
+        ),
+      ),
+    );
   }
 }

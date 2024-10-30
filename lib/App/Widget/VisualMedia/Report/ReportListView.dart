@@ -1,9 +1,11 @@
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/FullScreenImage.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/ProfileAvatar.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/MediaCarousel.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 String _formatDate(DateTime createdAt) {
   final now = DateTime.now();
@@ -69,6 +71,71 @@ class RepostSimpleWidget extends StatelessWidget {
     this.onProfileTap,
     this.isVerifiedRepost = false,
   }) : super(key: key);
+
+  Future<void> _launchURL(String url) async {
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      throw 'No se pudo abrir $url';
+    }
+  }
+
+  // Función para convertir el cuerpo del texto en un RichText
+  Widget _buildBodyText(BuildContext context, String? body) {
+    if (body == null || body.isEmpty) return SizedBox.shrink();
+
+    // Expresión regular para detectar URLs
+    final RegExp urlRegex = RegExp(
+      r'(?:(?:https?://|www\.)[^\s]+)', // Acepta http/https y www
+      caseSensitive: false,
+      multiLine: false,
+    );
+
+    final List<TextSpan> textSpans = [];
+    final Iterable<RegExpMatch> matches = urlRegex.allMatches(body);
+    int lastMatchEnd = 0;
+
+    for (final match in matches) {
+      // Texto antes de la URL
+      if (match.start > lastMatchEnd) {
+        textSpans.add(TextSpan(
+          text: body.substring(lastMatchEnd, match.start),
+          style: const TextStyle(color: Colors.black, fontSize: 16), // Estilo del texto normal
+        ));
+      }
+      // Texto de la URL
+      final String url = match.group(0)!;
+      textSpans.add(TextSpan(
+        text: url,
+        style: const TextStyle(
+          color: AppColors.primaryBlue, // Color azul para subrayar
+          decoration: TextDecoration.underline, // Subrayar el texto
+        ),
+        recognizer: TapGestureRecognizer() // Hacer clic en la URL
+          ..onTap = () => _launchURL(url),
+      ));
+      lastMatchEnd = match.end;
+    }
+    // Texto después de la última URL
+    if (lastMatchEnd < body.length) {
+      textSpans.add(TextSpan(
+        text: body.substring(lastMatchEnd),
+        style: const TextStyle(color: Colors.black, fontSize: 16), // Estilo del texto normal
+      ));
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+        child: RichText(
+          text: TextSpan(
+            children: textSpans,
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -158,15 +225,7 @@ class RepostSimpleWidget extends StatelessWidget {
                   ),
                 ],
               ),
-              if (body != null && body != '')
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
-                    body!,
-                    style: const TextStyle(fontSize: AppFond.body),
-                    textScaleFactor: 1.0,
-                ),
-              ),
+              _buildBodyText(context, body),
               // Agregar el PostWidget interno
               PostWidgetInternal(
                 usernameUser: usernameUserRepost,
@@ -217,6 +276,71 @@ class PostWidgetInternal extends StatelessWidget {
     this.iconSize = 15.0,
     this.isVerified = false
   }) : super(key: key);
+
+  Future<void> _launchURL(String url) async {
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      throw 'No se pudo abrir $url';
+    }
+  }
+
+  // Función para convertir el cuerpo del texto en un RichText
+  Widget _buildBodyText(BuildContext context, String? body) {
+    if (body == null || body.isEmpty) return SizedBox.shrink();
+
+    // Expresión regular para detectar URLs
+    final RegExp urlRegex = RegExp(
+      r'(?:(?:https?://|www\.)[^\s]+)', // Acepta http/https y www
+      caseSensitive: false,
+      multiLine: false,
+    );
+
+    final List<TextSpan> textSpans = [];
+    final Iterable<RegExpMatch> matches = urlRegex.allMatches(body);
+    int lastMatchEnd = 0;
+
+    for (final match in matches) {
+      // Texto antes de la URL
+      if (match.start > lastMatchEnd) {
+        textSpans.add(TextSpan(
+          text: body.substring(lastMatchEnd, match.start),
+          style: const TextStyle(color: Colors.black, fontSize: 16), // Estilo del texto normal
+        ));
+      }
+      // Texto de la URL
+      final String url = match.group(0)!;
+      textSpans.add(TextSpan(
+        text: url,
+        style: const TextStyle(
+          color: AppColors.primaryBlue, // Color azul para subrayar
+          decoration: TextDecoration.underline, // Subrayar el texto
+        ),
+        recognizer: TapGestureRecognizer() // Hacer clic en la URL
+          ..onTap = () => _launchURL(url),
+      ));
+      lastMatchEnd = match.end;
+    }
+    // Texto después de la última URL
+    if (lastMatchEnd < body.length) {
+      textSpans.add(TextSpan(
+        text: body.substring(lastMatchEnd),
+        style: const TextStyle(color: Colors.black, fontSize: 16), // Estilo del texto normal
+      ));
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 5),
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+        child: RichText(
+          text: TextSpan(
+            children: textSpans,
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -310,17 +434,7 @@ class PostWidgetInternal extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: MediaCarousel(mediaUrls: mediaUrls!),
               ),
-            if (body != null && body != '')
-              Padding(
-                padding: const EdgeInsets.only(top: 10, bottom: 5),
-                child: MediaQuery(
-                  data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
-                  child: Text(
-                    body!,
-                    style: const TextStyle(fontSize: AppFond.body),
-                  ),
-                ),
-            )
+            _buildBodyText(context, body),
           ],
         ),
       ),
@@ -366,6 +480,68 @@ class CommentSimpleWidget extends StatelessWidget {
       final weeks = (difference.inDays / 7).floor();
       return '$weeks sem'; // Semanas
     }
+  }
+
+    Future<void> _launchURL(String url) async {
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      throw 'No se pudo abrir $url';
+    }
+  }
+
+  // Función para convertir el cuerpo del texto en un RichText
+  Widget _buildBodyText(BuildContext context, String? body) {
+    if (body == null || body.isEmpty) return SizedBox.shrink();
+
+    // Expresión regular para detectar URLs
+    final RegExp urlRegex = RegExp(
+      r'(?:(?:https?://|www\.)[^\s]+)', // Acepta http/https y www
+      caseSensitive: false,
+      multiLine: false,
+    );
+
+    final List<TextSpan> textSpans = [];
+    final Iterable<RegExpMatch> matches = urlRegex.allMatches(body);
+    int lastMatchEnd = 0;
+
+    for (final match in matches) {
+      // Texto antes de la URL
+      if (match.start > lastMatchEnd) {
+        textSpans.add(TextSpan(
+          text: body.substring(lastMatchEnd, match.start),
+          style: const TextStyle(color: Colors.black, fontSize: 16), // Estilo del texto normal
+        ));
+      }
+      // Texto de la URL
+      final String url = match.group(0)!;
+      textSpans.add(TextSpan(
+        text: url,
+        style: const TextStyle(
+          color: AppColors.primaryBlue, // Color azul para subrayar
+          decoration: TextDecoration.underline, // Subrayar el texto
+        ),
+        recognizer: TapGestureRecognizer() // Hacer clic en la URL
+          ..onTap = () => _launchURL(url),
+      ));
+      lastMatchEnd = match.end;
+    }
+    // Texto después de la última URL
+    if (lastMatchEnd < body.length) {
+      textSpans.add(TextSpan(
+        text: body.substring(lastMatchEnd),
+        style: const TextStyle(color: Colors.black, fontSize: 16), // Estilo del texto normal
+      ));
+    }
+
+    return MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+        child: RichText(
+          text: TextSpan(
+            children: textSpans,
+          ),
+        ),
+    );
   }
 
   @override
@@ -458,19 +634,10 @@ class CommentSimpleWidget extends StatelessWidget {
                     ),
                   ],
                   if (mediaUrl != null) const SizedBox(height: 10.0),
-                  if (body != null && body != '') ...[
-                    MediaQuery(
-                      data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
-                      child: Text(
-                        body!,
-                        style: const TextStyle(
-                          fontSize: AppFond.body,
-                        ),
-                      ),
-                    ),
+                  _buildBodyText(context, body),
+                  if (body != null && body != '')
                     const SizedBox(height: 10),
                   ],
-              ],
             ),
           ),
           Positioned(

@@ -139,6 +139,7 @@ class _CommentPopupCreateWidgetState extends State<CommentPopupCreateWidget> {
                           error: widget.error,
                           minLines: 1,
                           maxLines: 6,
+                          maxLength: 200,
                         ),
                         const SizedBox(height: 10.0),
                         Row(

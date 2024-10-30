@@ -266,6 +266,7 @@ class _NewRepostState extends State<NewRepost> {
                   error: null, 
                   minLines: 1,
                   maxLines: 6,
+                  maxLength: 1000,
                 ),
                 profilePhotoUser: profileAvatarUrl,
                 isButtonDisabled: _submitting,

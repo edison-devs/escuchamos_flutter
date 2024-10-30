@@ -75,6 +75,11 @@ class MaterialIcons {
   static const IconData close = Icons.close;
   static const IconData play = Icons.play_arrow;
   static const IconData pause = Icons.pause;
+  static const IconData volumeOff = Icons.volume_off;
+  static const IconData volumeUp = Icons.volume_up;
+  static const IconData fullscreen = Icons.fullscreen;
+  static const IconData fullscreenExit = Icons.fullscreen_exit;
+
   static const IconData group = Icons.group;
   static const IconData admin = Icons.admin_panel_settings;
   static const IconData published_with_changes = Icons.published_with_changes;
