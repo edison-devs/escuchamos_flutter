@@ -25,14 +25,11 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     super.initState();
     _controller = VideoPlayerController.network(widget.videoUrl)
       ..initialize().then((_) {
-        setState(() {
-          _controller.play();
-        });
       })
       ..addListener(() {
         if (_controller.value.position >= _controller.value.duration) {
           _controller.seekTo(Duration.zero);
-          _controller.play();
+          _controller.pause(); // Cambiamos a pausa para que no reinicie automáticamente
         }
       });
 
@@ -77,6 +74,12 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
         builder: (_) => FullScreenVideoPlayer(controller: _controller),
       ),
     );
+  }
+
+  void _playVideo() {
+    setState(() {
+      _controller.play();
+    });
   }
 
   @override
