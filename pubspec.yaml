@@ -84,6 +84,7 @@ flutter:
     - assets/animation.json
     - assets/succes.json
     - assets/fail.json
+    - assets/SinAPI.json
     - assets/logout.json
     - assets/no_connection.json
     - assets/LogoIcon.png

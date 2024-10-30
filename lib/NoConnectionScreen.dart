@@ -46,12 +46,13 @@ class NoConnectionScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 20),
-              // Botón para recargar la aplicación
+              // Botón para recargar la aplicación utilizando el widget personalizado
               GenericButton(
                 label: 'Salir',
-                onPressed: () {
-                  _retryConnection();
-                },
+                onPressed: _retryConnection,
+                width: 250, // Ancho del botón
+                height: 50, // Alto del botón
+                size: 18.0, // Tamaño de la fuente
               ),
             ],
           ),
