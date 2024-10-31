@@ -383,14 +383,18 @@ class _IndexStoryState extends State<IndexStory> {
               timestamp: _formatTimestamp(_stories[_currentStoryIndex].attributes.createdAt), // Proporciona un valor adecuado o por defecto
               profileAvatarUrl: _user?.profilePhotoUrl, // URL del avatar de perfil
               isVerified: _user?.groupId?.contains(1) == true || _user?.groupId?.contains(2) == true, // Verificación en línea
-              onProfileTap:  () {
+              onProfileTap: () {
+                _isPaused = true;
                 int userId = _user?.id ?? 0;
                 Navigator.pushNamed(
                   context,
                   'profile',
                   arguments: {'showShares': false, 'userId': userId},
-                );
-              },            
+                ).then((_) {
+                  _isPaused = false;
+                  _resetTimer();
+                });
+              },           
             ),
           ),
         ),

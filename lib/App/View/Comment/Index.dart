@@ -399,8 +399,8 @@ class _IndexCommentState extends State<IndexComment> {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title: 'No se puede comentar, este contenido se encuentra bloqueado',
-            message: 'Este contenido se encuentra bloqueado',
+            title: 'Este contenido se encuentra bloqueado',
+            message: 'No se puede comentar',
           ),
         );
       } else if (response is SuccessResponse) {

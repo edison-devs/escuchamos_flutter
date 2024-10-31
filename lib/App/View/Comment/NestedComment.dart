@@ -158,7 +158,7 @@ class _NestedCommentsState extends State<NestedComments> {
               showDialog(
                 context: context,
                 builder: (context) => PopupWindow(
-                    title: 'Este comentario esté bloqueado',
+                    title: 'Este comentario está bloqueado',
                     message: 'No puedes interactuar con el.'),
               ).then((_) {
                 Navigator.of(context).pop();
