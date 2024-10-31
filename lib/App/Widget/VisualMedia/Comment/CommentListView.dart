@@ -85,7 +85,7 @@ class CommentWidget extends StatelessWidget {
       if (match.start > lastMatchEnd) {
         textSpans.add(TextSpan(
           text: body.substring(lastMatchEnd, match.start),
-          style: const TextStyle(color: Colors.black, fontSize: 16), // Estilo del texto normal
+          style: const TextStyle(color: Colors.black, fontSize: AppFond.body), // Estilo del texto normal
         ));
       }
       // Texto de la URL
@@ -105,7 +105,7 @@ class CommentWidget extends StatelessWidget {
     if (lastMatchEnd < body.length) {
       textSpans.add(TextSpan(
         text: body.substring(lastMatchEnd),
-        style: const TextStyle(color: Colors.black, fontSize: 16), // Estilo del texto normal
+        style: const TextStyle(color: Colors.black, fontSize: AppFond.body), // Estilo del texto normal
       ));
     }
 
