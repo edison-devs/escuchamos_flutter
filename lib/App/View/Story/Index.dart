@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:escuchamos_flutter/Api/Command/StoryCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/StoryModels.dart';
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
@@ -99,7 +100,15 @@ class _IndexStoryState extends State<IndexStory> {
           }
         });
         _startTimer(); 
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
@@ -134,7 +143,15 @@ class _IndexStoryState extends State<IndexStory> {
         print('Solicitud exitosa $response');
       } else if (response == 1) {
         print('Solicitud exitosa, pero sin contenido (204)');
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

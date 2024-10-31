@@ -95,7 +95,15 @@ class _UpdateState extends State<Profile> {
           'login',
           (route) => false,
         );
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
@@ -148,7 +156,15 @@ class _UpdateState extends State<Profile> {
             _loadingFollow = false;
             // Puedes usar `isFollowing` para actualizar la UI si es necesario
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -235,7 +251,15 @@ class _UpdateState extends State<Profile> {
                 (followers ?? 0) - 1; // Decrementar el número de seguidores
           }
         });
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(
@@ -278,7 +302,15 @@ class _UpdateState extends State<Profile> {
             _showBorder = false;
           });
         }
-        else {
+        else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(

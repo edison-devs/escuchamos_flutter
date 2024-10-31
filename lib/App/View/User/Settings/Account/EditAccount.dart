@@ -77,7 +77,15 @@ class _UpdateState extends State<EditAccount> {
             groupId = _user!.data.relationships.groups[0].id;
             isVerified = groupId == 1 || groupId == 2;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(
@@ -139,7 +147,15 @@ class _UpdateState extends State<EditAccount> {
             }
           });
         }
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -202,7 +218,15 @@ class _UpdateState extends State<EditAccount> {
             });
           });
         }
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(

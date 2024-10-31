@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:escuchamos_flutter/Api/Command/StoryCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/StoryModels.dart';
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
@@ -97,7 +98,15 @@ class _ShowStoryState extends State<ShowStory> {
                   });
                   // Iniciar el temporizador para cambiar historias
                   _startTimer();
-              } else {
+              } else if (response is ApiError){
+                showDialog(
+                  context: context,
+                  builder: (context) => AutoClosePopup(
+                    child: const ApiErrorAnimationWidget(),
+                    message: response.message,
+                  ),
+                );
+              }else {
                   showDialog(
                       context: context,
                       builder: (context) => PopupWindow(
@@ -128,7 +137,15 @@ class _ShowStoryState extends State<ShowStory> {
         print('Solicitud exitosa $response');
       } else if (response == 1) {
         print('Solicitud exitosa, pero sin contenido (204)');
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -174,7 +191,15 @@ class _ShowStoryState extends State<ShowStory> {
         //     message: response.message,
         //   ),
         // );
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -203,7 +228,15 @@ class _ShowStoryState extends State<ShowStory> {
           setState(() {
             count = response.message;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           await showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(

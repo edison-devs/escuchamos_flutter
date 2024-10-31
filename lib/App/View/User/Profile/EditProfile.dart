@@ -80,7 +80,15 @@ class _UpdateState extends State<EditProfile> {
             groupId = _user!.data.relationships.groups[0].id;
             isVerified = groupId == 1 || groupId == 2;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -249,7 +257,15 @@ class _UpdateState extends State<EditProfile> {
             message: response.message,
           ),
         );
-      } else
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -313,7 +329,15 @@ class _UpdateState extends State<EditProfile> {
             message: response.message,
           ),
         );
-      } else
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -348,6 +372,14 @@ class _UpdateState extends State<EditProfile> {
           context: context,
           builder: (context) => AutoClosePopup(
             child: const SuccessAnimationWidget(), // Aquí se pasa la animación
+            message: response.message,
+          ),
+        );
+      }else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );

@@ -52,7 +52,15 @@ class _DeleteState extends State<Delete> {
             name = _user!.data.attributes.name;
             username = _user!.data.attributes.username;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -108,7 +116,15 @@ class _DeleteState extends State<Delete> {
             }
           });
         }
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(
@@ -163,7 +179,15 @@ class _DeleteState extends State<Delete> {
           (route) => false,
         );
 
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

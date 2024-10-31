@@ -58,7 +58,15 @@ class _EmailUpdateState extends State<EmailUpdate> {
             name = _user!.data.attributes.name;
             userEmail = _user!.data.attributes.email;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -122,7 +130,15 @@ class _EmailUpdateState extends State<EmailUpdate> {
             }
           });
         }
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -185,7 +201,15 @@ class _EmailUpdateState extends State<EmailUpdate> {
             });
           });
         }
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(

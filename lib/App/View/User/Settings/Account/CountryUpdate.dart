@@ -1,3 +1,4 @@
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
@@ -44,7 +45,15 @@ class _CountryUpdateState extends State<CountryUpdate> {
             name = _user!.data.attributes.name;
             country = _user?.data.relationships.country?.attributes.name;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -93,7 +102,15 @@ class _CountryUpdateState extends State<CountryUpdate> {
               _selected = null;
             }
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -143,7 +160,15 @@ class _CountryUpdateState extends State<CountryUpdate> {
         );
 
         Navigator.pop(context);
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

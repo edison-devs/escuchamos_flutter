@@ -54,7 +54,15 @@ class _UserChangePasswordState extends State<UserChangePassword> {
             _user = response;
             name = _user!.data.attributes.name;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -130,7 +138,15 @@ class _UserChangePasswordState extends State<UserChangePassword> {
             }
           });
         }
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(

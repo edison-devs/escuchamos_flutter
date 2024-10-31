@@ -132,7 +132,15 @@ class _IndexPostState extends State<IndexPost> {
           }
           
         });
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
@@ -206,7 +214,15 @@ class _IndexPostState extends State<IndexPost> {
               }
             });
           }
-        } else {    
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {    
             setState(() {
             // Eliminar todos los posts que coincidan con cualquiera de las dos condiciones
             posts.removeWhere((post) => post.id == postId_ || post.attributes.postId == postId_);
@@ -250,7 +266,15 @@ class _IndexPostState extends State<IndexPost> {
           setState(() {
             posts.removeWhere((post) => post.id == id || post.attributes.postId == id);
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           setState(() {
             reactionStates[id] = !reactionStates[id]!;
           });
@@ -367,7 +391,15 @@ class _IndexPostState extends State<IndexPost> {
             message: response.message,
           ),
         );
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -412,7 +444,15 @@ class _IndexPostState extends State<IndexPost> {
 
           _profilePhotoUser = _getFileUrlByType('profile');
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -455,7 +495,15 @@ class _IndexPostState extends State<IndexPost> {
             message: response.message,
           ),
         );
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

@@ -1,3 +1,4 @@
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
@@ -158,7 +159,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
             _user = response;
             imageProvider = _getFileUrlByType('profile');
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -190,7 +199,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
       final response = await youSawCommand.execute(model, objectId, id);
       if (mounted) {
         if (response is SuccessResponse) {
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           notifications.removeWhere((notification) => notification.id == id);
           // await showDialog(
           //   context: context,
@@ -225,7 +242,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
       final response = await isSeenCommand.execute();
       if (mounted) {
         if (response is SuccessResponse) {
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           await showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(
@@ -258,7 +283,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
           setState(() {
             count = response.message;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           await showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(
@@ -298,7 +331,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
           if (response.statusCode == 200) {
             _reload();
           }
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           await showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(
@@ -352,7 +393,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
           notifications.addAll(response.results.data);
           _hasMorePages = response.next != null && response.next!.isNotEmpty;
         });
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         if (mounted) {
           showDialog(
             context: context,
@@ -468,7 +517,15 @@ Future<void> _deleteNotification(int id) async {
         //     message: response.message,
         //   ),
         // );
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

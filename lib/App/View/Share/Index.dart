@@ -1,6 +1,7 @@
 import 'package:escuchamos_flutter/Api/Command/ReportCommand.dart';
 import 'package:escuchamos_flutter/Api/Command/ShareCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/ShareModels.dart';
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/ReportService.dart';
 import 'package:escuchamos_flutter/Api/Service/ShareService.dart';
@@ -140,7 +141,15 @@ class _IndexShareState extends State<IndexShare> {
           _hasMorePages = response.next != null && response.next!.isNotEmpty;
           page++;
         });
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
@@ -196,7 +205,15 @@ class _IndexShareState extends State<IndexShare> {
 
           _profilePhotoUser = _getFileUrlByType('profile');
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
@@ -228,7 +245,15 @@ class _IndexShareState extends State<IndexShare> {
       final response = await shareCommand.execute();
       if (mounted) {
         if (response is ShareModel) {
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           setState(() {
               shares.removeWhere((share) => share.id == id);
           });
@@ -273,7 +298,15 @@ class _IndexShareState extends State<IndexShare> {
             message: response.message,
           ),
         );
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -367,7 +400,15 @@ class _IndexShareState extends State<IndexShare> {
             message: response.message,
           ),
         );
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

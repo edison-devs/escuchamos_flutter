@@ -1,8 +1,10 @@
 import 'package:escuchamos_flutter/Api/Command/StoryCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/StoryViewModels.dart';
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
+import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Story/UserInfo.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
@@ -68,7 +70,15 @@ class _ViewUserStoryState extends State<ViewUserStory> {
           _hasMorePages = response.next != null && response.next!.isNotEmpty;
           page++;
         });
-      } else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(

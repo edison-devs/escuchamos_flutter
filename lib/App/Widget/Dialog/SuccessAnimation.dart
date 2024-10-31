@@ -61,3 +61,24 @@ class LogoutAnimationWidget extends StatelessWidget {
     );
   }
 }
+
+///////////////////////////////////
+class ApiErrorAnimationWidget extends StatelessWidget {
+  const ApiErrorAnimationWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      // Envolver en un Center para centrar
+      child: Transform.scale(
+        scale: 0.8, // Escalar la animación para eliminar espacio blanco
+        child: Lottie.asset(
+          'assets/SinAPI.json',
+          width: 180,
+          height: 180,
+          fit: BoxFit.fill,
+        ),
+      ),
+    );
+  }
+}

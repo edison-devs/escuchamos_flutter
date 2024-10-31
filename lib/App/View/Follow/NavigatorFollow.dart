@@ -1,3 +1,5 @@
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
+import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/App/View/Follow/SearchFollowers.dart';
@@ -48,7 +50,15 @@ class _NavigatorFollowState extends State<NavigatorFollow> {
             groupId = _user!.data.relationships.groups[0].id;
             isVerified = groupId == 1 || groupId == 2;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(

@@ -1,3 +1,5 @@
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
+import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Report/ReportListView.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +53,15 @@ class _ShowSimplePostState extends State<ShowSimplePost> {
             _isVerified = _post?.data.relationships.user.groupId?.contains(1) == true ||
               _post?.data.relationships.user.groupId?.contains(2) == true;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(

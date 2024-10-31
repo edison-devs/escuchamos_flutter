@@ -1,4 +1,6 @@
 
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
+import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 // import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
@@ -95,7 +97,15 @@ class _IndexFollowedState extends State<IndexFollowed> {
             followed.addAll(response.results.data);
             _hasMorePages = response.next != null && response.next!.isNotEmpty;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(

@@ -79,7 +79,15 @@ class _NewPostState extends State<NewPost> {
             username = _user!.data.attributes.username;
             groupId = _user!.data.relationships.groups[0].id;
           });
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -150,7 +158,15 @@ class _NewPostState extends State<NewPost> {
             (Route<dynamic> route) => false, // Elimina todas las rutas anteriores
           );
         }); // Navega al home
-      } else
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

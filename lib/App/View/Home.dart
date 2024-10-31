@@ -105,7 +105,15 @@ class _HomeState extends State<Home> {
             _story?.data.user.groupId?.contains(2) == true; 
           });
 
-        } else {
+        } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
