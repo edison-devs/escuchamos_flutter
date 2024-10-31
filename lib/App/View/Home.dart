@@ -369,7 +369,14 @@ class _HomeState extends State<Home> {
         //     message: response.message,
         //   ),
         // );
-      } else
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        ); }else
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

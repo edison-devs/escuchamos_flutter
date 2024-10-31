@@ -296,7 +296,6 @@ class _UpdateState extends State<Profile> {
             _isGradientBorder = _story?.data.allRead ?? false;
             _hasStory = true;
           });
-          print(_isGradientBorder);
         } else if (response is SimpleErrorResponse){
           setState(() {
             _showBorder = false;

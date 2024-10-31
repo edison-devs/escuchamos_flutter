@@ -63,6 +63,7 @@ class _ShowShareState extends State<ShowShare> {
   String? _usernameUser;
   String? _body;
   DateTime? _createdAt;
+  DateTime? _createdAtPost;
   List<String>? _mediaUrls;
   bool _isVerified = false;
   bool _isVerifiedPost = false;
@@ -101,8 +102,8 @@ class _ShowShareState extends State<ShowShare> {
             _isVerified = _share?.data.relationships.user.groupId?.contains(1) == true || _share?.data.relationships.user.groupId?.contains(2) == true;
             _usernameUser = _share?.data.relationships.post.relationships.user.username;
             _profilePhotoUser = _share?.data.relationships.post.relationships.user.profilePhotoUrl;
-            _createdAt = _share?.data.relationships.post.attributes.createdAt;
-            // mediaUrls: mediaUrls;
+            _createdAt = _share?.data.attributes.createdAt;
+            _createdAtPost = _share?.data.relationships.post.attributes.createdAt;
             _body = _share?.data.relationships.post.attributes.body;
             _postId = _share?.data.attributes.postId;
             _isVerifiedPost = _share?.data.relationships.post.relationships.user.groupId?.contains(1) == true ||
@@ -288,7 +289,7 @@ class _ShowShareState extends State<ShowShare> {
                   PostWidgetInternal(
                     usernameUser: _usernameUser ?? '...',
                     profilePhotoUser: _profilePhotoUser,
-                    createdAt: _createdAt ?? DateTime.now(),
+                    createdAt: _createdAtPost ?? DateTime.now(),
                     mediaUrls: _mediaUrls,
                     body: _body,
                     onTap: (){ 

@@ -61,7 +61,7 @@ class ValidationResponse {
 class ApiError {
   final String message;
 
-  ApiError() : message = 'Sin conexión a la API.';
+  ApiError() : message = 'Sin conexión, intenta más tarde.';
 
   @override
   String toString() {

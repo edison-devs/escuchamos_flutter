@@ -92,13 +92,13 @@ class PopupWindow extends StatelessWidget {
 
 /////////////////////////////////////
 
-class AutoClosePopup extends StatelessWidget {
-  final String? title; // Permitir que el título sea nulo
+class AutoClosePopup extends StatefulWidget {
+  final String? title;
   final String message;
   final Color titleColor;
   final Color messageColor;
   final Color backgroundColor;
-  final Widget? child; // Añadir el parámetro child opcional
+  final Widget? child;
 
   AutoClosePopup({
     this.title,
@@ -106,68 +106,77 @@ class AutoClosePopup extends StatelessWidget {
     this.titleColor = Colors.black,
     this.messageColor = Colors.black54,
     this.backgroundColor = Colors.white,
-    this.child, // Inicializa el child
+    this.child,
   });
 
   @override
-  Widget build(BuildContext context) {
-    // Programar el cierre del diálogo después de 4 segundos
-    Future.delayed(Duration(milliseconds: 1850), () {
-      Navigator.of(context).pop(); // Cerrar el diálogo automáticamente
-    });
+  _AutoClosePopupState createState() => _AutoClosePopupState();
+}
 
+class _AutoClosePopupState extends State<AutoClosePopup> {
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration(milliseconds: 1850), () {
+      if (mounted) { // Verificar si el widget está montado
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0), // Mantiene el tamaño del texto
+      data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
       child: AlertDialog(
-      title: (title != null &&
-              title!
-                  .isNotEmpty) // Verificar si el título no es nulo y no está vacío
-          ? Text(
-              title!,
+        title: widget.title != null && widget.title!.isNotEmpty
+            ? Text(
+                widget.title!,
+                style: TextStyle(
+                  fontSize: AppFond.title,
+                  fontWeight: FontWeight.bold,
+                  color: widget.titleColor,
+                ),
+              )
+            : null,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.child != null) ...[
+              const SizedBox(height: 20),
+              widget.child!,
+            ],
+            const SizedBox(height: 5.0),
+            Text(
+              widget.message,
               style: TextStyle(
-                fontSize: AppFond.title,
-                fontWeight: FontWeight.bold,
-                color: titleColor,
+                fontSize: AppFond.subtitle,
+                color: widget.messageColor,
               ),
-            )
-          : null, // Si es nulo o vacío, no se renderiza el título
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (child != null) ...[
-            const SizedBox(height: 20),
-            child!, // Mostrar el widget child si no es nulo
-          ],
-          const SizedBox(height: 5.0),
-          Text(
-            message,
-            style: TextStyle(
-              fontSize: AppFond.subtitle,
-              color: messageColor,
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center, // Centrar el texto del mensaje
-          ),
-          const SizedBox(height: 37.0),
-        ],
+            const SizedBox(height: 37.0),
+          ],
+        ),
+        backgroundColor: widget.backgroundColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
+        ),
+        contentPadding: const EdgeInsets.all(20),
       ),
-      backgroundColor: backgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(30),
-      ),
-      contentPadding: const EdgeInsets.all(20),
-      )
     );
   }
 }
 
+
 ////////////////////////////////////////////////////
-class AutoClosePopupFail extends StatelessWidget {
-  final String? title; // Permitir que el título sea nulo
+class AutoClosePopupFail extends StatefulWidget {
+  final String? title;
   final String message;
   final Color titleColor;
   final Color messageColor;
   final Color backgroundColor;
-  final Widget? child; // Añadir el parámetro child opcional
+  final Widget? child;
 
   AutoClosePopupFail({
     this.title,
@@ -175,56 +184,64 @@ class AutoClosePopupFail extends StatelessWidget {
     this.titleColor = Colors.black,
     this.messageColor = Colors.black54,
     this.backgroundColor = Colors.white,
-    this.child, // Inicializa el child
+    this.child,
   });
 
   @override
-  Widget build(BuildContext context) {
-    // Programar el cierre del diálogo después de 4 segundos
-    Future.delayed(Duration(milliseconds: 1850), () {
-      Navigator.of(context).pop(); // Cerrar el diálogo automáticamente
-    });
+  _AutoClosePopupFailState createState() => _AutoClosePopupFailState();
+}
 
+class _AutoClosePopupFailState extends State<AutoClosePopupFail> {
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration(milliseconds: 1850), () {
+      if (mounted) { // Verificar si el widget está montado
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0), // Mantiene el tamaño del texto
+      data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
       child: AlertDialog(
-      title: (title != null &&
-              title!
-                  .isNotEmpty) // Verificar si el título no es nulo y no está vacío
-          ? Text(
-              title!,
+        title: widget.title != null && widget.title!.isNotEmpty
+            ? Text(
+                widget.title!,
+                style: TextStyle(
+                  fontSize: AppFond.title,
+                  fontWeight: FontWeight.bold,
+                  color: widget.titleColor,
+                ),
+              )
+            : null,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.child != null) ...[
+              const SizedBox(height: 20),
+              widget.child!,
+            ],
+            const SizedBox(height: 5.0),
+            Text(
+              widget.message,
               style: TextStyle(
-                fontSize: AppFond.title,
-                fontWeight: FontWeight.bold,
-                color: titleColor,
+                fontSize: AppFond.subtitle,
+                color: widget.messageColor,
               ),
-            )
-          : null, // Si es nulo o vacío, no se renderiza el título
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (child != null) ...[
-            const SizedBox(height: 20),
-            child!, // Mostrar el widget child si no es nulo
-          ],
-          SizedBox(height: 5.0),
-          Text(
-            message,
-            style: TextStyle(
-              fontSize: AppFond.subtitle,
-              color: messageColor,
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center, // Centrar el texto del mensaje
-          ),
-          SizedBox(height: 37.0),
-        ],
+            const SizedBox(height: 37.0),
+          ],
+        ),
+        backgroundColor: widget.backgroundColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
+        ),
+        contentPadding: const EdgeInsets.all(20),
       ),
-      backgroundColor: backgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(30),
-      ),
-      contentPadding: const EdgeInsets.all(20),
-      )
     );
   }
 }
