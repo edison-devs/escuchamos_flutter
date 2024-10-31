@@ -12,7 +12,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:escuchamos_flutter/Api/Command/AuthCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/AuthService.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 
 class Settings extends StatefulWidget {
   @override
@@ -46,20 +45,19 @@ class _SettingsState extends State<Settings> {
             name = _user!.data.attributes.name;
           });
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -112,12 +110,13 @@ class _SettingsState extends State<Settings> {
       } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
-      }else {
+      } else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(

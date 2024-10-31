@@ -1,9 +1,7 @@
 import 'dart:io';
-
 import 'package:escuchamos_flutter/Api/Command/StoryCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/StoryModels.dart';
 import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
@@ -108,18 +106,17 @@ class _HomeState extends State<Home> {
         } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
-      }else {
+        } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -168,14 +165,20 @@ class _HomeState extends State<Home> {
             _showAddIcon = true;
             _showBorder = false;
           });
-        }
-        else {
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          ); 
+        } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -215,14 +218,23 @@ class _HomeState extends State<Home> {
           _hasMorePages = response.next != null && response.next!.isNotEmpty;
           page++;
         });
-      } else {
+      } else if (response is ApiError){
         showDialog(
           context: context,
-          builder: (context) => PopupWindow(
-            title: response is InternalServerError ? 'Error de servidor' : 'Error de conexión',
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
-        );
+        ); 
+        } else {
+          showDialog(
+            context: context,
+            builder: (context) => PopupWindow(
+              title: 'Error', 
+              message: response.message,
+            ),
+          );
       }
     } catch (e) {
       print(e);
@@ -272,7 +284,7 @@ class _HomeState extends State<Home> {
                 ),
                 onTap: () async {
                   // Abrir la cámara
-                  final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+                  final XFile? pickedFile = await _picker.pickImage(source: ImageSource.camera);
                   if (pickedFile != null) {
                     // Aquí puedes manejar la imagen capturada, por ejemplo, pasándola a tu widget ImagePreview
                     Navigator.pop(context); // Cierra el modal
@@ -372,11 +384,13 @@ class _HomeState extends State<Home> {
       } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
-        ); }else
+        ); 
+      } else
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(

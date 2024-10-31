@@ -8,7 +8,6 @@ import 'package:escuchamos_flutter/Api/Service/UserService.dart';
 import 'package:escuchamos_flutter/Api/Model/UserModels.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 
 class AccountInformation extends StatefulWidget {
   @override
@@ -59,14 +58,15 @@ class _AccountInformationState extends State<AccountInformation> {
             isVerified = groupId == 1 || groupId == 2;
           });
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        } else {
           setState(() {
             isLoading =
                 false; // Aseguramos que la carga ha finalizado incluso en caso de error
@@ -74,9 +74,7 @@ class _AccountInformationState extends State<AccountInformation> {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );

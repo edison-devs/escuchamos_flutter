@@ -2,10 +2,11 @@ import 'package:escuchamos_flutter/Api/Command/PostCommand.dart';
 import 'package:escuchamos_flutter/Api/Command/ReportCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/PostModels.dart' as post_model;
 import 'package:escuchamos_flutter/Api/Model/ReportModels.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/PostService.dart';
 import 'package:escuchamos_flutter/Api/Service/ReportService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
+import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/CustomRefreshIndicator.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingScreen.dart';
@@ -79,11 +80,20 @@ class _IndexReportRepostState extends State<IndexReportRepost> {
           page++;
           
         });
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title: response is InternalServerError ? 'Error de servidor' : 'Error de conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );
@@ -128,9 +138,7 @@ class _IndexReportRepostState extends State<IndexReportRepost> {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );

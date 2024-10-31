@@ -4,7 +4,6 @@ import 'package:escuchamos_flutter/App/Widget/VisualMedia/Logo.dart';
 import 'package:escuchamos_flutter/Api/Command/AuthCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/AuthService.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Input.dart';
 import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
@@ -60,6 +59,15 @@ class _RecoverAccountState extends State<RecoverAccount> {
           context,
           'account-verification',
           arguments: _inputControllers['email']!.text,
+        );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
         );
       } else {
         showDialog(

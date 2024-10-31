@@ -1,3 +1,4 @@
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Label.dart';
@@ -7,9 +8,7 @@ import 'package:escuchamos_flutter/App/Widget/Ui/Input.dart';
 import 'package:escuchamos_flutter/Api/Command/AuthCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/AuthService.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
-import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 
@@ -51,6 +50,15 @@ class _RecoverAccountVerificationState
           message: response.message,
         ),
       );
+    } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
     } else {
       showDialog(
         context: context,
@@ -91,6 +99,15 @@ class _RecoverAccountVerificationState
             arguments: widget.email,
           );
         });
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         showDialog(
           context: context,

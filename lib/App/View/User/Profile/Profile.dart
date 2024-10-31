@@ -4,7 +4,6 @@ import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
-import 'package:escuchamos_flutter/App/Widget/VisualMedia/FloatingCircle.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/User/ProfileStory.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +11,6 @@ import 'package:intl/intl.dart';
 import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/UserService.dart';
 import 'package:escuchamos_flutter/Api/Model/UserModels.dart' as UserModels;
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
@@ -103,11 +101,11 @@ class _UpdateState extends State<Profile> {
             message: response.message,
           ),
         );
-      }else {
+      } else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title: 'Error',
+            title: 'Error', 
             message: response.message,
           ),
         );
@@ -164,13 +162,11 @@ class _UpdateState extends State<Profile> {
             message: response.message,
           ),
         );
-      }else {
+      } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -259,12 +255,11 @@ class _UpdateState extends State<Profile> {
             message: response.message,
           ),
         );
-      }else {
+      } else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title:
-                response is InternalServerError ? 'Error' : 'Error de Conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );
@@ -309,13 +304,11 @@ class _UpdateState extends State<Profile> {
             message: response.message,
           ),
         );
-      }else {
+      } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );

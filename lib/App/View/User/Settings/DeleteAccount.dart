@@ -8,7 +8,6 @@ import 'package:escuchamos_flutter/Api/Model/UserModels.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 
 class DeleteAccount extends StatefulWidget {
   @override
@@ -41,20 +40,19 @@ class _DeleteAccountState extends State<DeleteAccount> {
             name = _user!.data.attributes.name;
           });
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }  else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );

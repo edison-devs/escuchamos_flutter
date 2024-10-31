@@ -2,8 +2,6 @@
 import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:flutter/material.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
-// import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
 import 'package:escuchamos_flutter/Api/Model/ReactionModels.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:escuchamos_flutter/Api/Command/ReactionCommand.dart';
@@ -11,7 +9,6 @@ import 'package:escuchamos_flutter/Api/Service/ReactionService.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/User/UserListView.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
-import 'package:escuchamos_flutter/App/View/Comment/NestedComment.dart';
 
 class IndexReactions extends StatefulWidget {
   VoidCallback? onFetchReactions;
@@ -110,20 +107,19 @@ class _IndexReactionsState extends State<IndexReactions> {
             _hasMorePages = response.next != null && response.next!.isNotEmpty;
           });
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );

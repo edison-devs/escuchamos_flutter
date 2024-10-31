@@ -12,7 +12,6 @@ import 'package:escuchamos_flutter/Api/Model/CommentModels.dart';
 import 'package:escuchamos_flutter/Api/Command/CommentCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/CommentService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Command/ReactionCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/ReactionService.dart';
@@ -112,13 +111,20 @@ class _NestedCommentsState extends State<NestedComments> {
           groupId = _user!.data.relationships.groups[0].id;
           isVerified = groupId == 1 || groupId == 2;
           });
-        } else {
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }  else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -169,13 +175,20 @@ class _NestedCommentsState extends State<NestedComments> {
             reactionStates[0] = _comment!.data.relationships.reactions.any(
             (reaction) => reaction.attributes.userId == _id);
           });
-        } else {
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }  else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -255,13 +268,20 @@ class _NestedCommentsState extends State<NestedComments> {
             message: 'No es posible reaccionar.',
           ),
         );
-      }
-     else {
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      }  else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title:
-                response is InternalServerError ? 'Error' : 'Error de Conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );
@@ -309,6 +329,15 @@ class _NestedCommentsState extends State<NestedComments> {
             message: response.message,
           ),
         );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         if (mounted) {
           await showDialog(
@@ -347,6 +376,15 @@ class _NestedCommentsState extends State<NestedComments> {
         );
 
         Navigator.pop(context);
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         await showDialog(
           context: context,
@@ -443,6 +481,15 @@ class _NestedCommentsState extends State<NestedComments> {
           context: context,
           builder: (context) => AutoClosePopup(
             child: const SuccessAnimationWidget(), // Aquí se pasa la animación
+            message: response.message,
+          ),
+        );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );

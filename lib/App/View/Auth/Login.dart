@@ -80,6 +80,15 @@ class _LoginState extends State<Login> {
           context,
           'base',
         );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         showDialog(
           context: context,

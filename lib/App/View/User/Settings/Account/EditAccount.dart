@@ -9,7 +9,6 @@ import 'package:escuchamos_flutter/Api/Model/UserModels.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'dart:convert';
@@ -78,14 +77,15 @@ class _UpdateState extends State<EditAccount> {
             isVerified = groupId == 1 || groupId == 2;
           });
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        } else {
           showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(
@@ -150,12 +150,13 @@ class _UpdateState extends State<EditAccount> {
       } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
-      }else {
+      } else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -221,17 +222,17 @@ class _UpdateState extends State<EditAccount> {
       } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
-      }else {
+      } else {
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title:
-                response is InternalServerError ? 'Error' : 'Error de Conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );

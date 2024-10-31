@@ -1,7 +1,6 @@
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/CustomDialog.dart';
 import 'package:flutter/material.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
-// import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
 import 'package:escuchamos_flutter/Api/Model/UserModels.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
@@ -118,13 +117,20 @@ class _IndexManageUserState extends State<IndexManageUser> {
             users.addAll(response.results.data);
             _hasMorePages = response.next != null && response.next!.isNotEmpty;
           });
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -167,13 +173,20 @@ class _IndexManageUserState extends State<IndexManageUser> {
               };
             }).toList();
           });
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -242,6 +255,15 @@ class _IndexManageUserState extends State<IndexManageUser> {
 
       if (response is SuccessResponse) {
         reloadView();
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         await showDialog(
           context: context,

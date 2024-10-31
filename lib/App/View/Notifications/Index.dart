@@ -11,15 +11,12 @@ import 'package:escuchamos_flutter/App/Widget/VisualMedia/Notification/Notificat
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Notification/NotificationListView.dart';
-// import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingScreen.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Icons.dart';
 import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/UserService.dart';
 import 'package:escuchamos_flutter/Api/Model/UserModels.dart' as user_model;
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/CustomRefreshIndicator.dart';
-import 'package:http/http.dart';
 
 final FlutterSecureStorage _storage = FlutterSecureStorage();
 
@@ -160,20 +157,19 @@ class _IndexNotificationsState extends State<IndexNotifications> {
             imageProvider = _getFileUrlByType('profile');
           });
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }  else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -200,14 +196,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
       if (mounted) {
         if (response is SuccessResponse) {
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        } else {
           notifications.removeWhere((notification) => notification.id == id);
           // await showDialog(
           //   context: context,
@@ -242,15 +239,16 @@ class _IndexNotificationsState extends State<IndexNotifications> {
       final response = await isSeenCommand.execute();
       if (mounted) {
         if (response is SuccessResponse) {
-        } else if (response is ApiError){
+      } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
-      }else {
+      } else {
           await showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(
@@ -284,14 +282,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
             count = response.message;
           });
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        } else {
           await showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(
@@ -332,14 +331,15 @@ class _IndexNotificationsState extends State<IndexNotifications> {
             _reload();
           }
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        } else {
           await showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(
@@ -377,7 +377,7 @@ class _IndexNotificationsState extends State<IndexNotifications> {
     filters['page'] = widget.page.toString();
     if (widget.type != null){
       filters['type'] = widget.type;
-    }else{
+    } else{
       filters['receiver_user_id'] = id.toString();
     }
 
@@ -394,21 +394,20 @@ class _IndexNotificationsState extends State<IndexNotifications> {
           _hasMorePages = response.next != null && response.next!.isNotEmpty;
         });
       } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+      } else {
         if (mounted) {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -474,6 +473,15 @@ Future<bool> _callNotification(int notificationId_) async {
           });
         }
         response = true;
+      } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: notificationResponse.message,
+            ),
+          );
       } else {
         setState(() {
           notifications.removeWhere(
@@ -520,12 +528,13 @@ Future<void> _deleteNotification(int id) async {
       } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
-      }else {
+      } else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -545,7 +554,7 @@ Future<void> _deleteNotification(int id) async {
     }
   }
 
-Future<void> redirect(BuildContext context, datum) async {
+  Future<void> redirect(BuildContext context, datum) async {
     switch (datum.attributes.type) {
       case 'reaction_comment':
         final int commentId = datum.relationships.reaction!.attributes.objectId;
@@ -871,7 +880,6 @@ Future<void> redirect(BuildContext context, datum) async {
                                   }
                                 },
                                 onPressed: () async {
-
                                   if (datum.attributes.isRead == false && widget.type == null) {
                                     _submitting = true;
                                     String model = datum.attributes.modelName;

@@ -1,3 +1,5 @@
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
+import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
 import 'package:flutter/material.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
@@ -56,6 +58,15 @@ class _NavigatorNotificationsState extends State<NavigatorNotifications> {
             isVerified = groupId == 1 || groupId == 2;
             imageProvider = _getFileUrlByType('profile');
           });
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
           _showErrorDialog(response.message);
         }

@@ -156,6 +156,15 @@ class _RegisterState extends State<Register> {
             arguments: _inputControllers['email']!.text,
           );
         });
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         showDialog(
           context: context,

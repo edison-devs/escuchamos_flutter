@@ -1,7 +1,7 @@
 import 'package:escuchamos_flutter/Api/Command/CommentCommand.dart';
 import 'package:escuchamos_flutter/Api/Command/ReportCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/ReportModels.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/CommentService.dart';
 import 'package:escuchamos_flutter/Api/Service/ReportService.dart';
@@ -87,13 +87,20 @@ class _ShowReportCommentState extends State<ShowReportComment> {
             _isResolved = _comment?.data.attributes.statusId == 4 || _comment?.data.attributes.statusId == 3;
               
           });
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -143,11 +150,20 @@ class _ShowReportCommentState extends State<ShowReportComment> {
           page++;
           
         });
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title: response is InternalServerError ? 'Error de servidor' : 'Error de conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );
@@ -230,6 +246,15 @@ class _ShowReportCommentState extends State<ShowReportComment> {
           builder: (context) => AutoClosePopup(
             child: const SuccessAnimationWidget(),
             message: message,
+          ),
+        );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
           ),
         );
       } else {

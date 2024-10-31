@@ -1,5 +1,6 @@
 import 'package:escuchamos_flutter/Api/Model/PostModels.dart';
 import 'package:escuchamos_flutter/Api/Model/UserModels.dart';
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Button.dart';
 import 'package:escuchamos_flutter/App/Widget/Ui/Input.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Post/RepostCreate.dart';
@@ -8,7 +9,6 @@ import 'package:escuchamos_flutter/Constants/Constants.dart'; // Asegúrate de q
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:escuchamos_flutter/Api/Command/UserCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/UserService.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/SuccessAnimation.dart';
@@ -91,11 +91,20 @@ class _NewRepostState extends State<NewRepost> {
             groupId = _user!.data.relationships.groups[0].id;            
             _isVerified = (groupId == 1 || groupId == 2);
           });
-        } else {
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }  else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError ? 'Error' : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -210,9 +219,7 @@ class _NewRepostState extends State<NewRepost> {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );

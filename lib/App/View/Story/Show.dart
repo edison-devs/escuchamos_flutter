@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:escuchamos_flutter/Api/Command/StoryCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/StoryModels.dart';
 import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/StoryService.dart';
 import 'package:escuchamos_flutter/App/View/Story/ViewUserStory.dart';
@@ -69,53 +68,54 @@ class _ShowStoryState extends State<ShowStory> {
   Future<void> _callStory() async {
     final storyCommand = StoryGroupedCommandShow(StoryGroupedShow(), widget.userId);
       try {
-          final response = await storyCommand.execute();
-          if (mounted) {
-              if (response is StoryGroupedModel) {
-                  setState(() {
-                      _story = response;
-                      _userId = _story?.data.user.id;
-                      _username = _story?.data.user.username;
-                      _profilePhotoUrl = _story?.data.user.profilePhotoUrl;
-                      _stories = _story?.data.stories ?? [];
-                      _isVerified = _story?.data.user.groupId?.contains(1) == true ||
-                      _story?.data.user.groupId?.contains(2) == true;
-                      
-                      // Inicializar lista de progreso
-                      _progressList = List<double>.filled(_stories.length, 0.0); 
+        final response = await storyCommand.execute();
+        if (mounted) {
+          if (response is StoryGroupedModel) {
+            setState(() {
+              _story = response;
+              _userId = _story?.data.user.id;
+              _username = _story?.data.user.username;
+              _profilePhotoUrl = _story?.data.user.profilePhotoUrl;
+              _stories = _story?.data.stories ?? [];
+              _isVerified = _story?.data.user.groupId?.contains(1) == true ||
+              _story?.data.user.groupId?.contains(2) == true;
+              
+              // Inicializar lista de progreso
+              _progressList = List<double>.filled(_stories.length, 0.0); 
 
-                       // Marcar las historias ya vistas en el progreso
-                      for (int i = 0; i < _stories.length; i++) {
-                        if (_stories[i].isRead) {
-                          _progressList[i] = 1.0; // Marca como llena si ya fue vista
-                        } else {
-                          _progressList[i] = 0.0; // Asegúrate de que el progreso de las historias no vistas empiece en 0.0
-                          // Aquí encontramos la primera historia no vista
-                          _currentStoryIndex = i; // Establece el índice en la primera historia no vista
-                          break; // Salimos del bucle una vez encontrado
-                        }
-                      }
-                  });
-                  // Iniciar el temporizador para cambiar historias
-                  _startTimer();
-              } else if (response is ApiError){
-                showDialog(
-                  context: context,
-                  builder: (context) => AutoClosePopup(
-                    child: const ApiErrorAnimationWidget(),
-                    message: response.message,
-                  ),
-                );
-              }else {
-                  showDialog(
-                      context: context,
-                      builder: (context) => PopupWindow(
-                          title: response is InternalServerError ? 'Error' : 'Error de Conexión',
-                          message: response.message,
-                      ),
-                  );
+                // Marcar las historias ya vistas en el progreso
+              for (int i = 0; i < _stories.length; i++) {
+                if (_stories[i].isRead) {
+                  _progressList[i] = 1.0; // Marca como llena si ya fue vista
+                } else {
+                  _progressList[i] = 0.0; // Asegúrate de que el progreso de las historias no vistas empiece en 0.0
+                  // Aquí encontramos la primera historia no vista
+                  _currentStoryIndex = i; // Establece el índice en la primera historia no vista
+                  break; // Salimos del bucle una vez encontrado
+                }
               }
+          });
+          // Iniciar el temporizador para cambiar historias
+          _startTimer();
+        } else if (response is ApiError){
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (context) => AutoClosePopup(
+                child: const ApiErrorAnimationWidget(),
+                message: response.message,
+              ),
+            );
+          } else {
+            showDialog(
+              context: context,
+              builder: (context) => PopupWindow(
+                title: 'Error', 
+                message: response.message,
+              ),
+            );
           }
+        }
       } catch (e) {
           if (mounted) {
               print(e.toString());
@@ -140,12 +140,13 @@ class _ShowStoryState extends State<ShowStory> {
       } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
-      }else {
+      } else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -194,12 +195,13 @@ class _ShowStoryState extends State<ShowStory> {
       } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
-      }else {
+      } else {
         await showDialog(
           context: context,
           builder: (context) => AutoClosePopupFail(
@@ -229,14 +231,15 @@ class _ShowStoryState extends State<ShowStory> {
             count = response.message;
           });
         } else if (response is ApiError){
-        showDialog(
-          context: context,
-          builder: (context) => AutoClosePopup(
-            child: const ApiErrorAnimationWidget(),
-            message: response.message,
-          ),
-        );
-      }else {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        } else {
           await showDialog(
             context: context,
             builder: (context) => AutoClosePopupFail(

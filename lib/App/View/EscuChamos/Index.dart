@@ -14,7 +14,6 @@ import 'package:escuchamos_flutter/Api/Service/PostService.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Post/PostListView.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/CustomRefreshIndicator.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingScreen.dart'; 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -49,7 +48,6 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
   PostModel? _post;
   bool _submitting = false;
   user_model.UserModel? _user;
-  String? _name;
   String? _username;
   String? _profilePhotoUser;
 
@@ -137,16 +135,17 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
       } else if (response is ApiError){
         showDialog(
           context: context,
+          barrierDismissible: false,
           builder: (context) => AutoClosePopup(
             child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
-      }else {
+      } else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title: response is InternalServerError ? 'Error de servidor' : 'Error de conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );
@@ -204,6 +203,15 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
                 reactionStates[postId_] = userLikedPost;
             });
           }
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {    
             setState(() {
             // Eliminar todos los posts que coincidan con cualquiera de las dos condiciones
@@ -244,6 +252,15 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
         postId_ = id;
         if (response is SuccessResponse) {
           await _callPost();
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
           setState(() {
             reactionStates[id] = !reactionStates[id]!;
@@ -251,8 +268,7 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
           await showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title:
-                  response is InternalServerError ? 'Error' : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -350,6 +366,15 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
             message: response.message,
           ),
         );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         await showDialog(
           context: context,
@@ -391,18 +416,24 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
         if (response is  user_model.UserModel) {
           setState(() {
             _user = response;
-          _name = _user!.data.attributes.name;
           _username = _user!.data.attributes.username;
 
           _profilePhotoUser = _getFileUrlByType('profile');
           });
-        } else {
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }  else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -435,6 +466,15 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
           context: context,
           builder: (context) => AutoClosePopup(
             child: const SuccessAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
@@ -540,6 +580,15 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
             message: response.message,
           ),
         );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         await showDialog(
           context: context,
@@ -570,6 +619,15 @@ class _IndexEscuChamosState extends State<IndexEscuChamos> {
           context: context,
           builder: (context) => AutoClosePopup(
             child: const SuccessAnimationWidget(), // Aquí se pasa la animación
+            message: response.message,
+          ),
+        );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );

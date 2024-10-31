@@ -12,7 +12,6 @@ import 'package:escuchamos_flutter/Api/Service/CommentService.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Comment/CommentListView.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/CustomRefreshIndicator.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingScreen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -168,6 +167,15 @@ class _IndexCommentState extends State<IndexComment> {
               reactionStates[commentId_] = userLikedComment;
             }
           });
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
           setState(() {
             int commentIndex =
@@ -213,13 +221,20 @@ class _IndexCommentState extends State<IndexComment> {
           groupId = _user!.data.relationships.groups[0].id;
           isVerified = groupId == 1 || groupId == 2;
           });
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -276,12 +291,20 @@ class _IndexCommentState extends State<IndexComment> {
             );
           }
         });
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title:
-                response is InternalServerError ? 'Error' : 'Error de Conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );
@@ -380,15 +403,23 @@ class _IndexCommentState extends State<IndexComment> {
             message: 'Este contenido se encuentra bloqueado',
           ),
         );
-      }else if (response is SuccessResponse) {
+      } else if (response is SuccessResponse) {
         Navigator.of(context).pop();
         _reloadComment();
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title:
-                response is InternalServerError ? 'Error' : 'Error de Conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );
@@ -467,7 +498,7 @@ void updateCommentPopup(
             });
           });
         }
-      }  else if (response is SuccessResponse) {
+      } else if (response is SuccessResponse) {
         setStateLocal(() {
           int commentIndex = comments.indexWhere((comment) => comment.id == commentId);
           if (commentIndex != -1) {
@@ -475,6 +506,15 @@ void updateCommentPopup(
           }
         });
         Navigator.of(context).pop();
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         await showDialog(
           context: context,
@@ -511,6 +551,15 @@ void updateCommentPopup(
             comments.removeAt(commentIndex);
           }
         });
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         setState(() {
           reactionStates[id] = !reactionStates[id]!;
@@ -519,14 +568,12 @@ void updateCommentPopup(
         await showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title:
-                response is InternalServerError ? 'Error' : 'Error de Conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );
       }
     } catch (e) {
-
       showDialog(
         context: context,
         builder: (context) => PopupWindow(
@@ -549,11 +596,19 @@ void updateCommentPopup(
             comments.removeAt(commentIndex);
           }
         });
-
         showDialog(
           context: context,
           builder: (context) => AutoClosePopup(
             child: const SuccessAnimationWidget(),
+            message: response.message,
+          ),
+        );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );
@@ -653,6 +708,15 @@ void updateCommentPopup(
           context: context,
           builder: (context) => AutoClosePopup(
             child: const SuccessAnimationWidget(), // Aquí se pasa la animación
+            message: response.message,
+          ),
+        );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );

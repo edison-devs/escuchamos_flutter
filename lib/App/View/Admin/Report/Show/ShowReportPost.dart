@@ -1,5 +1,6 @@
 import 'package:escuchamos_flutter/Api/Command/ReportCommand.dart';
 import 'package:escuchamos_flutter/Api/Model/ReportModels.dart';
+import 'package:escuchamos_flutter/Api/Response/ErrorResponse.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Service/ReportService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/CustomDialog.dart';
@@ -15,7 +16,6 @@ import 'package:escuchamos_flutter/Api/Model/PostModels.dart';
 import 'package:escuchamos_flutter/Api/Command/PostCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/PostService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingScreen.dart';
 
 class ShowReportPost extends StatefulWidget {
@@ -88,13 +88,20 @@ class _ShowReportPostState extends State<ShowReportPost> {
               _post?.data.relationships.user.groupId?.contains(2) == true;
             _isResolved = _post?.data.attributes.statusId == 4 || _post?.data.attributes.statusId == 3;
           });
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -145,11 +152,20 @@ class _ShowReportPostState extends State<ShowReportPost> {
           page++;
           
         });
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         showDialog(
           context: context,
           builder: (context) => PopupWindow(
-            title: response is InternalServerError ? 'Error de servidor' : 'Error de conexión',
+            title: 'Error', 
             message: response.message,
           ),
         );
@@ -232,6 +248,15 @@ class _ShowReportPostState extends State<ShowReportPost> {
           builder: (context) => AutoClosePopup(
             child: const SuccessAnimationWidget(),
             message: message,
+          ),
+        );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
           ),
         );
       } else {

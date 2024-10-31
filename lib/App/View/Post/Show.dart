@@ -17,7 +17,6 @@ import 'package:escuchamos_flutter/Api/Model/PostModels.dart';
 import 'package:escuchamos_flutter/Api/Command/PostCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/PostService.dart';
 import 'package:escuchamos_flutter/App/Widget/Dialog/PopupWindow.dart';
-import 'package:escuchamos_flutter/Api/Response/InternalServerError.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/Api/Command/ReactionCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/ReactionService.dart';
@@ -90,7 +89,7 @@ class _ShowState extends State<Show> {
       if (mounted) {
         if (response is PostModel) {
           setState(() {
-           _post = response;
+          _post = response;
           });
           setState(() {
             
@@ -102,7 +101,7 @@ class _ShowState extends State<Show> {
                     message: 'No puedes interactuar con ella.'
                 ),
               ).then((_) {
-               Navigator.of(context).pop();
+              Navigator.of(context).pop();
               });  
             }
 
@@ -123,13 +122,20 @@ class _ShowState extends State<Show> {
             _isVerifiedRepost = _post?.data.relationships.post?.relationships.user.groupId?.contains(1) == true ||
               _post?.data.relationships.post?.relationships.user.groupId?.contains(2) == true;
           });
-        } else {
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
+        }  else {
           showDialog(
             context: context,
             builder: (context) => PopupWindow(
-              title: response is InternalServerError
-                  ? 'Error'
-                  : 'Error de Conexión',
+              title: 'Error', 
               message: response.message,
             ),
           );
@@ -162,15 +168,23 @@ class _ShowState extends State<Show> {
             message: 'No es posible reaccionar.',
           ),
         );
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
-        await showDialog(
-          context: context,
-          builder: (context) => PopupWindow(
-            title:
-                response is InternalServerError ? 'Error' : 'Error de Conexión',
-            message: response.message,
-          ),
-        );
+          await showDialog(
+            context: context,
+            builder: (context) => PopupWindow(
+              title: 'Error', 
+              message: response.message,
+            ),
+          );
       }
     } catch (e) {
       showDialog(
@@ -196,6 +210,15 @@ class _ShowState extends State<Show> {
             ),
           );
           Navigator.of(context).pop();
+        } else if (response is ApiError){
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => AutoClosePopup(
+              child: const ApiErrorAnimationWidget(),
+              message: response.message,
+            ),
+          );
         } else {
         await showDialog(
           context: context,
@@ -292,6 +315,15 @@ class _ShowState extends State<Show> {
           ),
         );
         await _callPost();
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         await showDialog(
           context: context,
@@ -378,6 +410,15 @@ class _ShowState extends State<Show> {
             message: response.message,
           ),
         );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
+            message: response.message,
+          ),
+        );
       } else {
         await showDialog(
           context: context,
@@ -407,6 +448,15 @@ class _ShowState extends State<Show> {
           context: context,
           builder: (context) => AutoClosePopup(
             child: const SuccessAnimationWidget(), // Aquí se pasa la animación
+            message: response.message,
+          ),
+        );
+      } else if (response is ApiError){
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AutoClosePopup(
+            child: const ApiErrorAnimationWidget(),
             message: response.message,
           ),
         );

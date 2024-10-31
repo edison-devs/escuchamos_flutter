@@ -19,21 +19,25 @@ class _SearchFollowersState extends State<SearchFollowers> {
   final TextEditingController _searchController = TextEditingController();
   String _searchText = '';
 
+
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() {
-      if (_searchController.text != _searchText) {
-        setState(() {
-          _searchText = _searchController.text;
-        });
-      }
-    });
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    if (_searchController.text != _searchText) {
+      setState(() {
+        _searchText = _searchController.text;
+      });
+    }
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
+    // Elimina el listener antes de desechar el controlador
+    _searchController.removeListener(_onSearchChanged);
     super.dispose();
   }
 
