@@ -1,20 +1,37 @@
 import 'package:http/http.dart' as http;
-import 'package:escuchamos_flutter/Constants/Constants.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:escuchamos_flutter/Constants/Constants.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 
 final ValueNotifier<int> notification = ValueNotifier<int>(0);
 final _storage = FlutterSecureStorage();
 
 class NotificationService {
   Future<void> fetchNotifications() async {
-    var id = await _storage.read(key: 'user');
+    String? id;
+    while (true) {
+      id = await _storage.read(key: 'user');
+      if (id != null) {
+        break;
+      }
+      print('ID is null, retrying...');
+      await Future.delayed(Duration(seconds: 1));
+    }
     var uri = Uri.parse('${ApiUrl.baseUrl}notifications/$id/');
 
     while (true) {
+      final List<ConnectivityResult> connectivityResult =
+          await (Connectivity().checkConnectivity());
+      if (connectivityResult.contains(ConnectivityResult.none)) {
+        print('Sin conexión');
+        await Future.delayed(Duration(seconds: 1));
+        continue;
+      }
+
       try {
         var response = await http.Client().send(http.Request('GET', uri));
         if (response.statusCode == 200) {
@@ -22,30 +39,29 @@ class NotificationService {
             if (data.startsWith('data: ')) {
               data = data.substring(6);
             }
-            _processData(jsonDecode(data.replaceAll("'", '"')));
+            notification.value = jsonDecode(data.replaceAll("'", '"'))['notifications'];
           }).onDone(() {
             Future.delayed(Duration(seconds: 1), fetchNotifications);
           });
           break;
         } else {
-          print('Response error: ${response.statusCode}');
+          _handleConnectionError(response.statusCode);
         }
       } on SocketException catch (e) {
-        print('Error de conexión a tiempo real: $e');
+        _handleSocketException(e);
       } catch (e) {
-        print('Error a tiempo real: $e');
+        print('Unexpected error: $e');
       }
-
-      // Wait for 15 seconds before retrying
+      // Espera antes de reintentar
       await Future.delayed(Duration(seconds: 15));
     }
   }
 
-  void _processData(Map<String, dynamic> jsonData) {
-    try {
-      notification.value = jsonData['notifications']; // Notifica el cambio
-    } catch (e) {
-      print('Error al procesar los datos: $e');
-    }
+  void _handleSocketException(SocketException e) {
+    print('Error de conexión a tiempo real: $e');
+  }
+
+  void _handleConnectionError(int statusCode) {
+    print('Response error: $statusCode');
   }
 }
