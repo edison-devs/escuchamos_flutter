@@ -181,7 +181,19 @@ class _NewRepostState extends State<NewRepost> {
       if (mounted) {
         if (response is PostModel) {
           setState(() {
-            _post = response; // Establecer _post aquí
+            _post = response;
+
+            if (_post?.data.attributes.statusId == 4) {
+              showDialog(
+                context: context,
+                builder: (context) => PopupWindow(
+                    title: 'Esta publicación está bloqueada',
+                    message: 'No puedes interactuar con ella.'),
+              ).then((_) {
+                Navigator.of(context).pop();
+              });
+            }
+        
             _username = _post?.data.relationships.user.username;
             _profilePhotoUrl = _post?.data.relationships.user.profilePhotoUrl;
             _body = _post?.data.attributes.body;

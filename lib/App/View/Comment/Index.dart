@@ -799,6 +799,9 @@ void updateCommentPopup(
                                         Navigator.pushNamed(context, 'profile', arguments: {'showShares': false, 'userId': userId},);
                                       },
                                       onResponseTap: () {
+                                        setState(() {
+                                          commentId_ = comment.id;
+                                        });
                                         int commentId = comment.id;
 
                                         Navigator.pushNamed(context, 'nested-comments', arguments: {

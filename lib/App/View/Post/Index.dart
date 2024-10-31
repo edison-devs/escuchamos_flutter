@@ -858,7 +858,10 @@ class _IndexPostState extends State<IndexPost> {
                                   _callPost();
                                 });
                               },
-                              onRepostTap: () { 
+                              onRepostTap: () {
+                                setState(() {
+                                  postId_ = post.id;
+                                });
                                 int postId = post.relationships.post!.id;
                                 Navigator.pushNamed(
                                   context,

@@ -147,6 +147,18 @@ class _NestedCommentsState extends State<NestedComments> {
         if (response is CommentModel) {
           setState(() {
             _comment = response;
+
+            if (_comment?.data.attributes.statusId == 4) {
+              showDialog(
+                context: context,
+                builder: (context) => PopupWindow(
+                    title: 'Este comentario esté bloqueado',
+                    message: 'No puedes interactuar con el.'),
+              ).then((_) {
+                Navigator.of(context).pop();
+              });
+            }
+
             _usernameUser = _comment!.data.relationships.user.username;
             _profilePhotoUrl = _comment?.data.relationships.user.profilePhotoUrl;
             _body = _comment?.data.attributes.body;
