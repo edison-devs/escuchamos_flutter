@@ -554,7 +554,12 @@ Future<void> _deleteNotification(int id) async {
     }
   }
 
-  Future<void> redirect(BuildContext context, datum) async {
+Future<void> redirect(BuildContext context, datum) async {
+    if (_submitting) return;
+    setState(() {
+      _submitting = true;
+    });
+
     switch (datum.attributes.type) {
       case 'reaction_comment':
         final int commentId = datum.relationships.reaction!.attributes.objectId;
@@ -567,6 +572,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _callNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -579,6 +587,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _callNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -593,6 +604,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _callNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -601,17 +615,20 @@ Future<void> _deleteNotification(int id) async {
           context,
           'index-comments',
           arguments: {
-            'postId':  datum.relationships.comment!.attributes.postId,
+            'postId': datum.relationships.comment!.attributes.postId,
             'highlightId': datum.relationships.comment!.id,
             'message': 'Presiona para ir a la',
           },
         ).then((_) {
           _callNotification(datum.id);
-        });       
+          setState(() {
+            _submitting = false;
+          });
+        });
         break;
 
       case 'comment_reply':
-      final int commentId = datum.relationships.comment.id;
+        final int commentId = datum.relationships.comment.id;
         Navigator.pushNamed(
           context,
           'nested-comments',
@@ -622,6 +639,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _callNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -634,6 +654,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _deleteNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -646,6 +669,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _callNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -658,6 +684,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _callNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -670,6 +699,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _callNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -682,6 +714,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _deleteNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -694,19 +729,25 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _callNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
-        case 'share':
-          Navigator.pushNamed(
-            context,
-            'show-share',
-            arguments: {
-              'id': datum.attributes.objectId,
-            },
-          ).then((_){
-            _callNotification(datum.id);
+      case 'share':
+        Navigator.pushNamed(
+          context,
+          'show-share',
+          arguments: {
+            'id': datum.attributes.objectId,
+          },
+        ).then((_) {
+          _callNotification(datum.id);
+          setState(() {
+            _submitting = false;
           });
+        });
         break;
 
       case 'blocked_comment_report':
@@ -718,6 +759,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _deleteNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -731,6 +775,9 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _deleteNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
@@ -743,11 +790,17 @@ Future<void> _deleteNotification(int id) async {
           },
         ).then((_) {
           _deleteNotification(datum.id);
+          setState(() {
+            _submitting = false;
+          });
         });
         break;
 
       default:
-          print('𓃡, guau guau');
+        print('𓃡, guau guau');
+        setState(() {
+          _submitting = false;
+        });
         break;
     }
   }
