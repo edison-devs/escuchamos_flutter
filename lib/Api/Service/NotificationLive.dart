@@ -11,7 +11,14 @@ final ValueNotifier<int> notification = ValueNotifier<int>(0);
 final _storage = FlutterSecureStorage();
 
 class NotificationService {
-  Future<void> fetchNotifications() async {
+  bool shouldStop = false; // Agregamos esta variable para controlar cuándo detener el servicio
+
+  Future<void> fetchNotifications({bool? stop}) async {
+    if (stop == true) {
+      shouldStop = true;
+      return;
+    }
+
     String? id;
     while (true) {
       id = await _storage.read(key: 'user');
@@ -21,12 +28,16 @@ class NotificationService {
       print('ID is null, retrying...');
       await Future.delayed(Duration(seconds: 1));
     }
-    var uri = Uri.parse('${ApiUrl.baseUrl}notifications/$id/');
 
+    var uri = Uri.parse('${ApiUrl.baseUrl}notifications/$id/');
     while (true) {
-      final List<ConnectivityResult> connectivityResult =
-          await (Connectivity().checkConnectivity());
-      if (connectivityResult.contains(ConnectivityResult.none)) {
+      if (shouldStop) {
+        print('Servicio detenido');
+        break;
+      }
+
+      final connectivityResult = await (Connectivity().checkConnectivity());
+      if (connectivityResult == ConnectivityResult.none) {
         print('Sin conexión');
         await Future.delayed(Duration(seconds: 1));
         continue;
@@ -39,7 +50,8 @@ class NotificationService {
             if (data.startsWith('data: ')) {
               data = data.substring(6);
             }
-            notification.value = jsonDecode(data.replaceAll("'", '"'))['notifications'];
+            notification.value =
+                jsonDecode(data.replaceAll("'", '"'))['notifications'];
           }).onDone(() {
             Future.delayed(Duration(seconds: 1), fetchNotifications);
           });
@@ -52,7 +64,7 @@ class NotificationService {
       } catch (e) {
         print('Unexpected error: $e');
       }
-      // Espera antes de reintentar
+
       await Future.delayed(Duration(seconds: 15));
     }
   }

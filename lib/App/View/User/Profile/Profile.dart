@@ -25,6 +25,7 @@ import 'package:escuchamos_flutter/Api/Service/FollowService.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
 import 'package:escuchamos_flutter/App/View/User/Profile/NavigatorUser.dart';
 import 'package:escuchamos_flutter/App/Widget/VisualMedia/Loading/LoadingBasic.dart';
+import 'package:escuchamos_flutter/Api/Service/NotificationLive.dart';
 
 class Profile extends StatefulWidget {
   final int userId;
@@ -430,6 +431,7 @@ class _UpdateState extends State<Profile> {
               },
               onLogout: () async {
                 if (!_submitting) {
+                  NotificationService().fetchNotifications(stop: true);
                   await _logout(context);
                 }
               },

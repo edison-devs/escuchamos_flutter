@@ -12,6 +12,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:escuchamos_flutter/Api/Command/AuthCommand.dart';
 import 'package:escuchamos_flutter/Api/Service/AuthService.dart';
 import 'package:escuchamos_flutter/Api/Response/SuccessResponse.dart';
+import 'package:escuchamos_flutter/Api/Service/NotificationLive.dart';
 
 class Settings extends StatefulWidget {
   @override
@@ -151,6 +152,7 @@ class _SettingsState extends State<Settings> {
       title: 'Cerrar Sesión',
       content: '¿Estás seguro de que quieres cerrar sesión?.',
       onConfirmTap: () async {
+        NotificationService().fetchNotifications(stop: true);
         await _logout(context); // Llama a la función de cierre de sesión
       },
     );
