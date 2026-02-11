@@ -1,16 +1,52 @@
-# escuchamos_flutter
 
-A new Flutter project.
 
-## Getting Started
+## Características Principales
 
-This project is a starting point for a Flutter application.
+El proyecto cuenta con las siguientes funcionalidades y librerías clave:
 
-A few resources to get you started if this is your first Flutter project:
+-   **Gestión de Estado**: Utiliza `provider` para un manejo eficiente del estado de la aplicación.
+-   **Almacenamiento Seguro**: Implementa `flutter_secure_storage` para guardar datos sensibles de forma segura.
+-   **Multimedia**:
+    -   Reproducción de video con `video_player`.
+    -   Reproducción de audio con `audioplayers`.
+    -   Animaciones atractivas mediante `lottie`.
+    -   Visualización de imágenes con `photo_view` y `carousel_slider`.
+-   **Conectividad**: Verificación de estado de conexión a internet con `connectivity_plus`.
+-   **API**: Comunicación con servicios backend mediante `http`.
+-   **Internacionalización**: Soporte para localización, configurado principalmente en español.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Instalación y Configuración
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Sigue estos pasos para configurar el proyecto en tu entorno local:
+
+1.  **Requisitos Previos**: Asegúrate de tener instalado el [Flutter SDK](https://docs.flutter.dev/get-started/install).
+
+2.  **Clonar el Repositorio**:
+    ```bash
+    git clone <URL_DEL_REPOSITORIO>
+    cd escuchamos_flutter
+    ```
+
+3.  **Instalar Dependencias**:
+    Ejecuta el siguiente comando para descargar las librerías necesarias:
+    ```bash
+    flutter pub get
+    ```
+
+### 📺 Guía de Instalación Recomendada
+
+Para obtener una explicación detallada sobre cómo realizar la instalación y configuración del entorno, te recomendamos ver el siguiente video tutorial:
+
+👉 **[Ver Video de Instalación](https://youtu.be/sWzDSRjRjEg?si=gO2QC7ITkdLCtfbs)**
+
+---
+
+## Ejecución
+
+Para correr la aplicación en un dispositivo conectado o emulador:
+
+```bash
+flutter run
+```
+
+Si necesitas ayuda adicional con Flutter, consulta la [documentación oficial](https://docs.flutter.dev/).
